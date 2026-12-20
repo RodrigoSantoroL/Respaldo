@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; manifest-src 'self'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Respaldo">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+
+<title>Respaldo</title>
+<style>
+:root{--bg:#111418;--fg:#eef1f4;--box:#1b2026;--line:#39414b;--soft:#9aa5b1;--warn:#ffd166;--good:#5fd38d;color-scheme:dark}
+.prov{color:#4da3ff;font-weight:700}:root.light .prov{color:#1d5fc4}
+:root.light{--bg:#f4f5f7;--fg:#14181d;--box:#fff;--line:#c3c9d1;--soft:#56616e;--warn:#8a5300;--good:#146c38;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:520px;padding:12px;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+input,select,textarea,button{font:inherit;width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--box);color:inherit}
+button{cursor:pointer;font-weight:600}.ok{background:#e90202;border-color:#e90202;font-size:20px;padding:17px}
+.on{background:#2563c9;border-color:#2563c9}.row{display:flex;gap:8px;margin:8px 0}
+label{display:block;margin-top:8px;font-size:13px;color:var(--soft)}
+video{width:100%;max-height:34vh;object-fit:cover;border-radius:10px;margin-top:8px}
+#msg{min-height:24px;text-align:center;color:var(--warn);margin:6px 0}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+.day{margin:10px 0 0;font-size:15px;color:var(--good);padding:10px 12px;border-radius:12px;background:var(--box);border:1px solid var(--line);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}.day+.item{margin-top:8px}.item small{color:var(--soft)}.item button{padding:11px}#dni{font-size:24px;letter-spacing:2px;text-transform:uppercase}
+#editor{position:fixed;inset:0;overflow:auto;background:var(--bg);padding:12px;z-index:9}#emsg{color:var(--warn);min-height:20px}
+.ok,.on{color:#fff}
+.item button.danger{background:#e90202;border-color:#e90202;color:#fff}
+.item button.good{background:#157f3b;border-color:#157f3b;color:#fff}
+#cam,.pcam{position:relative}#flash,.pflash{position:absolute;right:10px;top:18px;width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#000a;border-color:#fff6;color:#fff}#flash.on,.pflash.on{background:#ffd166;color:#000}
+[data-tab],[data-tab].on{background:#e90202;border-color:#e90202;color:#fff}
+[data-tab].on{background:#fff;border:2px solid #e90202;color:#e90202}
+#scan{background:#157f3b;border-color:#157f3b;color:#fff}
+body{padding-bottom:96px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:6px;max-width:520px;margin:0 auto;padding:6px 8px calc(6px + var(--sab,env(safe-area-inset-bottom)));background:var(--bg);border-top:1px solid var(--line)}
+#alert{margin:0 0 8px;padding:8px 10px;border:1px solid var(--warn);border-radius:10px;background:var(--box);font-size:13px;display:flex;gap:8px;align-items:flex-start}#alert[hidden]{display:none}#alert .at{flex:1;min-width:0;display:grid;gap:4px;color:var(--warn);font-weight:600}#alert button{flex:none;width:auto;padding:0 6px;font-size:16px;line-height:1.2;background:none;border:0;color:var(--soft);min-height:0}
+#ind{position:absolute;left:0;bottom:-1px;height:3px;width:0;border-radius:3px;background:#e90202;box-shadow:0 -3px 7px #e90202cc;pointer-events:none;transition:transform .28s cubic-bezier(.3,.8,.3,1),width .28s;will-change:transform}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;font-size:13px}
+svg{flex:none}nav svg,#scan svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#scan{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;padding:17px;margin:8px 0;width:100%}#scan svg{width:28px;height:28px}
+.card{border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.card h2{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}.card .row{margin:0}
+.card input,.card textarea{background:var(--box)}textarea{resize:none}
+#name[hidden]{display:none}#addressee{font-size:19px;font-weight:600}#addressee::placeholder{font-weight:400}
+#codes{display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+#names2{display:flex;flex-wrap:wrap;gap:6px}#names2:empty,#codes:empty,#letter:empty{display:none!important}
+#names2 button{width:auto;padding:8px 12px;border-radius:20px;font-size:14px;border-style:dashed}
+.minor{padding:9px;font-size:14px;font-weight:500;color:var(--soft)}.minor.on{color:#fff}
+#letter{text-align:center;font-size:22px;font-weight:700;color:var(--good)}
+.seg button{padding:11px 4px}
+#new{padding-bottom:70px}#bar{position:fixed;left:0;right:0;bottom:calc(66px + var(--sab,env(safe-area-inset-bottom)));z-index:5;display:flex;gap:8px;max-width:520px;margin:0 auto;padding:8px 12px;background:var(--bg)}
+#bar #clear{width:32%}#bar #save{padding:14px}
+#msg{position:fixed;left:12px;right:12px;bottom:142px;z-index:8;max-width:496px;margin:0 auto;min-height:0;padding:11px;border-radius:10px;background:var(--box);border:1px solid var(--warn);box-shadow:0 4px 14px #0006}#msg:empty{display:none}
+body.kb nav{display:none}body.kb #bar{bottom:0}body.kb #msg{bottom:76px}
+.stopcam{position:absolute;left:10px;top:18px;z-index:2;width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#e90202;border:2px solid #fff;color:#fff}.stopcam svg{width:24px;height:24px;fill:currentColor}
+#dup,#fdup{color:#e90202;font-weight:700;font-size:14px}#dup:empty,#fdup:empty{display:none}
+#shotrow{display:flex;gap:8px;margin:0}#shotrow #shot{flex:1}#plus{flex:none;width:auto;padding:0 12px;gap:6px;font-size:13px;white-space:nowrap;display:flex;align-items:center;justify-content:center;background:#e90202;border-color:#e90202;color:#fff}#plus svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}#plus.on{background:#fff;color:#e90202}#extras{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#extras:empty{display:none}#extras button{padding:5px 10px;font-size:13px;width:auto}
+#search{position:relative;margin:4px 0}#search svg{position:absolute;left:13px;top:50%;margin-top:-11px;width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round}#q{padding-left:44px;padding-right:50px}#mic{position:absolute;right:6px;top:50%;margin-top:-20px;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:#e90202}#mic svg{position:static;margin:0;width:24px;height:24px;stroke:currentColor}#mic.on{color:#fff;background:#e90202;border-radius:50%}
+#fname{font-size:19px;font-weight:600}#fdni{font-size:24px;letter-spacing:2px;text-transform:uppercase}#fletter{text-align:center;font-size:22px;font-weight:700;color:var(--good)}#fletter:empty{display:none}
+#quick .ok{padding:17px}
+.ok,#bar #save{background:#157f3b;border-color:#157f3b;color:#fff}
+#clear{background:#e90202;border-color:#e90202;color:#fff}
+nav i.f1{width:50px;height:22px;background:currentColor;-webkit-mask:url(f1.png) center/contain no-repeat;mask:url(f1.png) center/contain no-repeat}
+#copyState{color:var(--warn);overflow-wrap:anywhere}#copyState:empty{display:none}
+body{padding-top:0;padding-bottom:24px}
+nav{position:sticky;top:0;bottom:auto;margin:0 -12px 8px;padding:calc(8px + var(--sat,env(safe-area-inset-top))) 8px 8px;border-top:0;border-bottom:1px solid var(--line)}
+#bar{bottom:0;padding-bottom:calc(8px + var(--sab,env(safe-area-inset-bottom)))}#msg{bottom:84px}body.kb nav{display:flex}body.kb #msg{bottom:84px}
+.summary{margin:4px 2px;color:var(--soft);font-size:14px}.help{margin:0;color:var(--soft);font-size:14px}
+#cfg h2,#cfg summary{margin:0;font-size:16px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--fg)}
+#cfg summary{cursor:pointer;padding:4px 0}details.card{display:block}details.card label{margin:10px 0 4px}#copyState{margin:0;font-size:14px}
+.item{padding:14px;border-radius:14px}
+.info{display:flex;flex-direction:column;gap:5px;font-size:17px;line-height:1.35}
+.info .meta{font-size:14px;color:var(--soft)}.info .who{font-size:21px;font-weight:700}.info .doc{font-size:21px;font-weight:700;letter-spacing:1px;color:var(--good)}
+.item small{display:block;font-size:14px;margin:6px 0 2px}
+.row.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button:only-child,.actions button:last-child:nth-child(odd){grid-column:1/-1}
+.item .actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 8px;font-size:16px;line-height:1.2;text-align:center}
+.item button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* tamaños compactos */
+body{font-size:15px}input,select,textarea,button{padding:10px}
+nav{padding-top:calc(6px + var(--sat,env(safe-area-inset-top)));padding-bottom:6px;gap:5px;margin-bottom:4px}
+nav button{padding:5px 0;font-size:12px;gap:1px}nav svg{width:19px;height:19px}nav i.f1{width:42px;height:19px}
+.pg>h2{font-size:23px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px;padding-left:10px;border-left:6px solid #e90202;color:#e90202}.pg[data-k=r]>h2{border-color:#1565c0;color:#4a9bff}.plist{margin:8px 0}.plist .pc{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin:4px 0;font-variant-numeric:tabular-nums;word-break:break-all}.plist .pc button{flex:none;width:36px;padding:4px;background:transparent;color:#e90202;border-color:transparent;font-size:20px;line-height:1}.pcount{font-weight:700;margin:6px 0}
+.pscan{display:flex;align-items:center;justify-content:center;gap:8px}.pscan svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.blue{background:#1565c0;border-color:#1565c0;color:#fff;font-weight:700}
+.orange{background:#f57c00;border-color:#f57c00;color:#fff;font-weight:700}
+#sumOut{margin-top:8px}.sum{border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:10px;margin:8px 0}.sum b{display:block;font-size:15px}.sum .big{font-size:22px;font-weight:700;color:#f57c00}.sum small{display:block;opacity:.8}.sum .co{display:flex;justify-content:space-between;border-top:1px dashed rgba(128,128,128,.35);margin-top:6px;padding-top:6px}
+.row{margin:6px 0}.seg button,.seg button[data-co]{padding:8px 4px}
+#scan{font-size:17px;padding:11px;margin:6px 0}#scan svg{width:22px;height:22px}
+.card{padding:8px;margin:7px 0;gap:6px;border-radius:12px}.card h2{font-size:11px}
+#addressee,#fname{font-size:16px}#dni,#fdni{font-size:19px}#letter,#fletter{font-size:18px;min-height:0}
+.minor{padding:7px;font-size:13px}#names2 button{padding:6px 10px;font-size:13px}
+.ok,#quick .ok,#bar #save{font-size:17px;padding:11px}#new{padding-bottom:56px}#msg,body.kb #msg{bottom:68px;padding:9px}
+#cfg h2,#cfg summary{font-size:15px}
+.item{padding:10px}.info{font-size:15px;gap:3px}.info .who,.info .doc{font-size:17px}.info .meta,.item small{font-size:13px}
+.item .actions button{min-height:42px;font-size:14px;padding:7px 6px}.item button svg{width:18px;height:18px}.row.actions{gap:6px}
+#cfg h2,#cfg summary{display:flex;align-items:center;gap:9px}
+.ic{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#e90202;color:#fff}
+.ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cfg summary{list-style:none}#cfg summary::-webkit-details-marker{display:none}
+#cfg summary::after{content:"▾";margin-left:auto;color:var(--soft)}#cfg details[open] summary::after{content:"▴"}
+.photo{flex:none;width:64px;display:flex;align-items:center;justify-content:center;background:#e90202;border-color:#e90202;color:#fff;padding:0}
+.photo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#scan{flex:1;margin:0;width:auto}
+#shooter{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column}
+#shooter video{flex:1;min-height:0;width:100%;max-height:none;margin:0;border-radius:0;object-fit:contain}
+#shooter>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;padding:14px 8px calc(18px + var(--sab,env(safe-area-inset-bottom)))}
+#shooter button{width:52px;height:52px;padding:0;border-radius:50%;background:#222;border-color:#fff6;color:#fff;display:flex;align-items:center;justify-content:center}
+#shooter #pshot{width:76px;height:76px;background:#fff;border:5px solid #e90202}#shooter #pshot:disabled{opacity:.4}
+#shooter #pflash{grid-column:3}#shooter #pflash[hidden]{display:none}#shooter #pflash.on{background:#ffd166;color:#000}
+video{opacity:0;transition:opacity .15s}video.live{opacity:1}video::-webkit-media-controls,video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+#cam,.pcam{margin-top:6px;height:34vh;border-radius:10px;overflow:hidden;background:#000}#cam video,.pcam video{height:100%;max-height:none;margin:0}
+#cam::before,.pcam::before{content:"Abriendo cámara…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa5b1;font-size:14px}#cam.on-air::before,.pcam.on-air::before{content:none}
+#edni{font-size:19px;letter-spacing:2px;text-transform:uppercase}#eletter{text-align:center;font-size:18px;font-weight:700;color:var(--good);padding:6px}#eletter:empty{display:none}#eletter.bad{color:var(--warn);cursor:pointer;border:1px dashed var(--warn);border-radius:10px;margin-top:6px}
+#fclear,.pclear{background:#e90202;border-color:#e90202;color:#fff;width:32%;flex:none}
+#about{margin:18px 0 8px;text-align:center;font-size:11px;line-height:1.5;color:var(--soft);opacity:.8}
+#save,#fsave,#esave,#clear,#fclear,.pend,.pclear{display:flex;align-items:center;justify-content:center;gap:8px}#save svg,#fsave svg,#esave svg,#clear svg,#fclear svg,.pend svg,.pclear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#zone,.zone{position:absolute;inset:0;pointer-events:none}
+#zone i,.zone i{position:absolute;left:6%;right:6%;top:50%;height:1px;background:#39ff14;box-shadow:0 0 4px #39ff14}
+
+#today{text-align:center;font-weight:800;margin:12px 0 4px;line-height:1.35}
+#quick,#pudo,#pickup,#cfg{display:flex;flex-direction:column;min-height:calc(100dvh - 150px)}
+#quick[hidden],#pudo[hidden],#pickup[hidden],#cfg[hidden]{display:none}
+#all{position:relative}#unl{display:none;background:#e90202;color:#fff;border:0;position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:5;padding:14px 22px;border-radius:14px;font-size:16px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.3)}#all.locked #unl{display:block}#all.locked>*:not(#unl){filter:blur(10px);pointer-events:none;user-select:none}
+.wm{flex:none;margin:auto auto 4px;pointer-events:none;background:#e90202;opacity:.1}
+.wm.f1m{width:170px;height:60px;-webkit-mask:url(f1.png) center/contain no-repeat;mask:url(f1.png) center/contain no-repeat}
+.wm.boxm{width:104px;height:104px;-webkit-mask:url(box.png) center/contain no-repeat;mask:url(box.png) center/contain no-repeat}
+.wm.logom{width:116px;height:96px;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
+/* Rápida: botón Guardar verde con un toque de bandera de meta en la esquina inferior derecha */
+#fsave{position:relative;overflow:hidden}
+#fsave::after{content:"";position:absolute;right:0;bottom:0;width:46px;height:30px;pointer-events:none;opacity:.55;
+  background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 100% 100%/10px 10px;
+  -webkit-mask:linear-gradient(135deg,transparent 45%,#000 75%);mask:linear-gradient(135deg,transparent 45%,#000 75%)}
+.dnimask{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px}.dnimask:active{background:var(--line)}
+nav [data-tab]{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden}nav [data-tab=pudo],nav [data-tab=pickup],nav [data-tab=cfg]{flex:.78 1 0;font-size:11.5px;letter-spacing:-.2px}
+.pk>h2{font-size:23px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin:0 0 4px;padding-left:10px;border-left:6px solid #1565c0;color:#4a9bff}#kscan,#kend{padding:15px;font-size:18px}#kscan svg,#kend svg{width:24px;height:24px}#kend svg{stroke-width:3}
+.plist .pc .kn{flex:none;min-width:2.2em;color:var(--soft);font-weight:700}.plist .pc .kn+span{flex:1}#klist[hidden],#kfold[hidden]{display:none}
+/* el contador de PickUp se ve siempre en modo oscuro */
+#van{position:fixed;right:max(12px,calc(50% - 248px));bottom:calc(80px + var(--sab,env(safe-area-inset-bottom)));z-index:6;width:auto;min-width:96px;padding:6px 10px 8px;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;border:1px solid #39414b;border-radius:12px;background:#1b2026;color:#eef1f4;box-shadow:0 3px 10px #0006}#van[hidden]{display:none}
+#van .vbox{display:flex;justify-content:center;gap:1px;font:800 17px system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1.1}#van .vbox b:first-child{color:#5fd38d}
+#van .vbar{display:block;height:7px;border-radius:4px;background:#eef1f4;overflow:hidden}#van .vbar i{display:block;height:100%;width:0;border-radius:4px;background:#5fd38d;transition:width .35s ease}body.kb #van{display:none}
+#krow{display:flex;gap:8px;margin:0}#krow #kend{flex:1}#kclear{flex:none;width:64px;display:flex;align-items:center;justify-content:center;padding:0;background:#e90202;border-color:#e90202;color:#fff}#kclear svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wm.pkm{width:126px;height:100px;background:none;color:#e90202;fill:currentColor;stroke:var(--bg);stroke-width:.9;stroke-linejoin:round}
+#van.q{bottom:calc(14px + var(--sab,env(safe-area-inset-bottom)))}#quick.withvan{padding-bottom:84px}
+/* hora estimada de fin: siempre en modo oscuro, como el contador */
+#eta{position:fixed;left:max(12px,calc(50% - 248px));bottom:calc(80px + var(--sab,env(safe-area-inset-bottom)));z-index:6;width:66px;height:73px;pointer-events:none;color:#eef1f4;filter:drop-shadow(0 3px 6px #0008)}#eta[hidden]{display:none}#eta.q{bottom:calc(14px + var(--sab,env(safe-area-inset-bottom)))}#eta svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#eef1f4;stroke-width:3;stroke-linecap:round}#eta circle{fill:#1b2026}#eta .o{stroke:#1b2026;stroke-width:8}#eta b{position:absolute;left:0;right:0;top:58%;transform:translateY(-50%);text-align:center;font:800 15px system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.3px}body.kb #eta{display:none}
+/* en modo claro, contador y cronómetro en el rojo de la app (en oscuro se quedan como estaban) */
+:root.light #van{background:#e90202;border-color:#e90202;color:#fff;box-shadow:0 3px 10px #0004}:root.light #van .vbox b:first-child{color:#d4ffe0}:root.light #van .vbar{background:#fff}:root.light #van .vbar i{background:#157f3b}:root.light #eta circle{fill:#e90202}:root.light #eta .o{stroke:#e90202}:root.light #eta{filter:drop-shadow(0 3px 5px #0004)}
+/* contador y cronómetro más pequeños (siguen cabiendo 3 cifras a cada lado) */
+#van{min-width:0;padding:4px 8px 6px;gap:4px;border-radius:10px;bottom:calc(76px + var(--sab,env(safe-area-inset-bottom)))}#van .vbox{font-size:14px}#van .vbar{height:5px;border-radius:3px}#van .vbar i{border-radius:3px}#eta{width:50px;height:55px;bottom:calc(76px + var(--sab,env(safe-area-inset-bottom)))}#eta b{font-size:11.5px;letter-spacing:-.4px}#van.q,#eta.q{bottom:calc(12px + var(--sab,env(safe-area-inset-bottom)))}
+/* pantalla completa: el fondo de la app llega hasta los bordes; los lados respetan la cámara frontal en horizontal */
+html{background:var(--bg)}body{padding-left:max(12px,var(--sal,0px));padding-right:max(12px,var(--sar,0px))}
+
+/* --- Respaldo iOS --- */
+:root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,summary,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,nav,#bar,#van,#eta{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{overscroll-behavior-y:none}
+/* modo claro: la hora y la batería del iPhone van en blanco, así que la franja de arriba es oscura */
+:root.light nav{box-shadow:inset 0 env(safe-area-inset-top,0px) 0 0 #1b2026}
+body.kb #bar,body.kb #msg{transform:translateY(calc(-1 * var(--kb,0px)))}
+#iosInstall{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--box);font-size:14px;line-height:1.35}
+#iosInstall b{color:#e90202}#iosInstall p{margin:0;flex:1}#iosInstall button{width:auto;padding:4px 10px;flex:none}
+#iosUpd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:50;width:auto;padding:8px 14px;background:#157f3b;color:#fff;border:0;border-radius:20px;box-shadow:0 3px 10px #0006}
+#iosSheet{position:fixed;inset:0;z-index:60;background:#000b;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+#iosSheet .box{width:100%;max-width:500px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:var(--box);border:1px solid var(--line)}
+#iosSheet .h{margin:0;font-weight:700;font-size:17px}#iosSheet .help{margin:0;font-size:14px;color:var(--soft)}
+#iosSheet img{width:100%;max-height:52vh;object-fit:contain;border-radius:10px;background:#000;-webkit-touch-callout:default}
+#storeState{font-size:14px;color:var(--soft);margin:8px 0 0}
+#cfg details>.help{margin:0 0 10px}
+</style></head><body>
+
+<main id="app">
+<nav><button data-tab="new" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>Estándar</button><button data-tab="quick"><i class="f1" aria-hidden="true"></i>Rápida</button><button data-tab="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Archivo</button><button data-tab="pudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5v8l-9 5-9-5zM3 9l9 5 9-5M12 14v8M7.500 6.500l9 5"/></svg>Pudo</button><button data-tab="pickup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l3 3.5V16h-7zM6.500 15.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4M17 15.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4"/></svg>PickUp</button><button data-tab="cfg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Ajustes</button><i id="ind"></i></nav>
+<div id="iosInstall" hidden><p><b>Instálala:</b> en Safari toca el botón Compartir y luego «Añadir a pantalla de inicio». Así funciona sin internet y no se borran los datos.</p><button id="iosInstallX" type="button" class="minor" aria-label="Ocultar">✕</button></div>
+<div id="alert" hidden></div>
+
+<section id="new">
+<div id="cam" hidden><video id="video" playsinline muted></video>
+<button type="button" class="stopcam" aria-label="Detener escaneo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><div id="zone" aria-hidden="true"><i></i></div>
+<button id="flash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
+<div class="row"><button id="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Escanear</button><button type="button" class="photo" aria-label="Hacer foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7"/></svg></button></div>
+
+<div class="card"><h2>Paquete</h2>
+<input id="code" placeholder="Nº de seguimiento" autocomplete="off"><div id="dup" role="status"></div>
+<div id="codes"></div><div id="extras"></div>
+<input id="addressee" placeholder="Nombre del cliente" autocomplete="off" autocapitalize="words">
+<div id="names2"></div>
+<textarea id="address" rows="2" placeholder="Dirección" autocomplete="off"></textarea>
+<div class="row" id="shotrow"><button id="shot" class="minor">Leer etiqueta otra vez</button><button id="plus" type="button" aria-label="Escanear más referencias de este paquete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Entrega múltiple</button></div></div>
+
+<div class="card"><h2>Recibe</h2>
+<div class="row seg" id="who"><button data-who="Titular" class="on">Titular</button><button data-who="Familiar">Familiar</button><button data-who="Vecino">Vecino</button><button data-who="Otro">Otro</button></div>
+<input id="name" hidden placeholder="Nombre de quien recibe (si es otro)" autocomplete="off" autocapitalize="words"></div>
+
+<div class="card"><h2>Documento</h2>
+<input id="dni" placeholder="DNI / NIE" autocomplete="off" autocapitalize="characters" inputmode="numeric">
+<div id="letter" aria-live="polite"></div>
+<div class="row"><button id="kb" class="minor">Teclado ABC</button><button id="other" class="minor">No es DNI/NIE</button></div></div>
+
+<div id="bar"><button id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><path d="M12 2.500V8M9.500 8h5l1 4 2.500 6.500a1 1 0 0 1-1 1.500H7a1 1 0 0 1-1-1.500L8.500 12zM8.700 12h6.600M10 15.500v2.500M14 15.500v2.500"/></g><path d="M4.500 9h.01M7 5.500h.01" stroke-width="2.600"/></svg>Limpiar</button><button id="save" class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 3v5h7V3M7 21v-7h10v7"/></svg>Guardar</button></div>
+<div id="today"></div>
+</section>
+
+<section id="quick" hidden>
+<div class="card"><h2>Entrada rápida</h2>
+<button id="fscan" class="pscan ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg><span>Escanear referencia</span></button>
+<div class="pcam" id="fcam" hidden><video class="pvid" playsinline muted></video><div class="zone" aria-hidden="true"><i></i></div><button type="button" class="stopcam" aria-label="Detener escaneo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+<button class="pflash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
+<input id="fcode" placeholder="Referencia (opcional)" autocomplete="off"><div id="fdup" role="status"></div>
+<input id="fname" placeholder="Nombre" autocomplete="off" autocapitalize="words" enterkeyhint="next">
+<input id="fdetails" placeholder="Detalles (opcional)" autocomplete="off">
+<input id="fdni" placeholder="DNI / NIE" autocomplete="off" autocapitalize="characters" inputmode="numeric" enterkeyhint="done">
+<div id="fletter" aria-live="polite"></div>
+<button id="fkb" class="minor">Teclado ABC</button></div>
+<div class="row"><button id="fclear" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><path d="M12 2.500V8M9.500 8h5l1 4 2.500 6.500a1 1 0 0 1-1 1.500H7a1 1 0 0 1-1-1.500L8.500 12zM8.700 12h6.600M10 15.500v2.500M14 15.500v2.500"/></g><path d="M4.500 9h.01M7 5.500h.01" stroke-width="2.600"/></svg>Limpiar</button><button id="fsave" class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 3v5h7V3M7 21v-7h10v7"/></svg>Guardar</button><button type="button" class="photo" aria-label="Hacer foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7"/></svg></button></div>
+<div class="wm f1m" aria-hidden="true"></div>
+</section>
+
+<section id="all" hidden>
+<button id="unl" type="button" class="primary">🔒 Toca para desbloquear</button>
+<div id="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16 16l5 5"/></svg><input id="q" type="search" placeholder="Buscar nombre, DNI, calle…" autocomplete="off"><button id="mic" type="button" aria-label="Buscar por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button></div>
+<div id="results"></div>
+<p id="total"></p><div id="list"></div>
+</section>
+
+<section id="pudo" hidden>
+<div class="card pg" data-k="e"><h2>Entregas</h2>
+<input class="pname" placeholder="Nombre del grupo (opcional)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+<button class="pscan ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Escanear entregas</span></button>
+<div class="pcam" hidden><video class="pvid" playsinline muted></video><div class="zone" aria-hidden="true"><i></i></div><button type="button" class="stopcam" aria-label="Detener escaneo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+<button class="pflash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
+<div class="pcount" role="status"></div><div class="plist"></div>
+<div class="row"><button class="pend ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Finalizar</button><button class="pclear" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><path d="M12 2.500V8M9.500 8h5l1 4 2.500 6.500a1 1 0 0 1-1 1.500H7a1 1 0 0 1-1-1.500L8.500 12zM8.700 12h6.600M10 15.500v2.500M14 15.500v2.500"/></g><path d="M4.500 9h.01M7 5.500h.01" stroke-width="2.600"/></svg>Limpiar</button></div></div>
+<div class="card pg" data-k="r"><h2>Recogidas</h2>
+<input class="pname" placeholder="Nombre del grupo (opcional)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+<button class="pscan blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Escanear recogidas</span></button>
+<div class="pcam" hidden><video class="pvid" playsinline muted></video><div class="zone" aria-hidden="true"><i></i></div><button type="button" class="stopcam" aria-label="Detener escaneo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+<button class="pflash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
+<div class="pcount" role="status"></div><div class="plist"></div>
+<div class="row"><button class="pend ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Finalizar</button><button class="pclear" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><path d="M12 2.500V8M9.500 8h5l1 4 2.500 6.500a1 1 0 0 1-1 1.500H7a1 1 0 0 1-1-1.500L8.500 12zM8.700 12h6.600M10 15.500v2.500M14 15.500v2.500"/></g><path d="M4.500 9h.01M7 5.500h.01" stroke-width="2.600"/></svg>Limpiar</button></div></div>
+<div class="wm boxm" aria-hidden="true"></div>
+</section>
+
+<section id="pickup" hidden>
+<div class="card pk"><h2>PickUp</h2>
+<p class="help">Escanea los paquetes que cargas hoy. Se irán quitando al entregarlos en Estándar, Rápida o Pudo. Lo que quede sin entregar se borra a las 23:00.</p>
+<button id="kscan" class="pscan blue" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9l4-2 4 2v5l-4 2-4-2zM8 9l4 2 4-2M12 11v5"/></svg><span>Iniciar pick up</span></button>
+<div class="pcam" id="kcam" hidden><video class="pvid" playsinline muted></video><div class="zone" aria-hidden="true"><i></i></div><button type="button" class="stopcam" aria-label="Detener escaneo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+<button class="pflash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
+<div id="kcount" class="pcount" role="status"></div>
+<button id="kfold" class="minor" type="button" hidden></button>
+<div id="klist" class="plist"></div>
+<div class="row" id="krow"><button id="kend" class="pscan ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span>Finalizar pick up</span></button><button id="kclear" type="button" aria-label="Borrar todo el pick up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div></div>
+<svg class="wm pkm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l3 3.5V16h-7zM6.500 15.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4M17 15.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4"/></svg>
+</section>
+
+<section id="cfg" hidden>
+<p id="info" class="summary"></p>
+
+<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg></span>Copia de seguridad</summary>
+<p class="help">Al tocar el botón, elige <b>«Guardar en Archivos» → iCloud Drive</b>. La copia va cifrada con tu contraseña y lleva la fecha en el nombre. Para restaurarla hace falta esa contraseña.</p>
+<button id="down" class="ok">Guardar copia en iCloud</button>
+<button id="export" hidden>Elegir dónde guardar</button>
+<button id="bpass" class="minor" type="button">Cambiar la contraseña de las copias</button>
+<p id="copyState" role="status"></p></details>
+
+<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2"/></svg></span>Recordatorio de copia</summary>
+<p class="help">En iPhone no hay copia automática en Drive. La app te avisa arriba cuando toca hacer una copia.</p>
+<select id="remind" aria-label="Recordatorio de copia"><option value="1">Avisar cada día</option><option value="2">Avisar cada 2 días</option><option value="3">Avisar cada 3 días</option><option value="7">Avisar cada semana</option><option value="0">No avisar</option></select></details>
+<details class="card" hidden><summary>Copia automática en Drive</summary>
+<p id="autoInfo" class="help"></p>
+<select id="freq" aria-label="Frecuencia de la copia"><option value="0">Tras cada cambio</option><option value="15">Cada 15 minutos</option><option value="60">Cada hora</option><option value="240">Cada 4 horas</option><option value="1440">Una vez al día</option><option value="-1">Solo cuando yo pulse</option></select>
+<div class="row"><button id="autoOn">Activar</button><button id="autoNow" hidden>Copiar ahora</button></div>
+<button id="autoOff" class="minor" hidden>Desactivar</button></details>
+
+<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M12 7h6M12 12h9M12 17h6"/></svg></span>Apariencia</summary>
+<select id="theme" aria-label="Apariencia"><option value="dark">Modo oscuro</option><option value="light">Modo claro</option></select></details>
+<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></span>Navegación</summary>
+<select id="nav" aria-label="Navegación"><option value="manual">Manual (solo tocando)</option><option value="swipe">Deslizar (y también tocando)</option></select></details>
+<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2"/></svg></span>Seguridad</summary>
+<select id="lock" aria-label="Seguridad"><option value="off">Archivo libre</option><option value="on">Archivo con Face ID o PIN</option></select></details>
+<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>Idioma</summary>
+<select id="lang" aria-label="Idioma"><option value="es">Español</option><option value="gl">Galego</option></select></details>
+
+<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21zM12 7a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5"/></svg></span>Zonas de reparto</summary>
+<label for="cps">Códigos postales preferidos</label><textarea id="cps" rows="3" inputmode="numeric"></textarea>
+<label for="names">Calles o lugares que falten, uno por línea (ya hay 597)</label><textarea id="names" rows="4"></textarea></details>
+
+<details class="card" id="sumCard"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Resumen de entregas</summary>
+<p class="help">Cada día a las 23:00 se guarda aquí el resumen: entregas, primera y última, media por hora (de la primera a la última) y desglose Paack / iMile.</p>
+<div class="row seg" id="sumSeg"><button data-sum="d" class="on">Día</button><button data-sum="w">Semana</button><button data-sum="m">Mes</button></div>
+<button id="sumGo" class="orange">Ver resumen</button>
+<div id="sumOut" role="status"></div></details>
+
+<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg></span>Datos y restauración</summary>
+<label for="days">Borrar entregas con más de (días)</label><input id="days" type="number" min="7" max="365">
+<label for="file">Restaurar una copia (desde iCloud Drive)</label><input id="file" type="file" accept=".json,application/json">
+<p id="storeState"></p></details>
+<p id="about">Respaldo iOS · versión 1.0.1<br>© 2026 Rodrigo Santoro. Todos los derechos reservados.</p>
+<div class="wm logom" aria-hidden="true"></div>
+</section>
+<div id="shooter" hidden><video id="pvideo" playsinline muted></video>
+<div><button id="pclose" aria-label="Cerrar cámara">✕</button><button id="pshot" aria-label="Disparar"></button><button id="pflash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div></div>
+<button id="van" type="button" hidden aria-label="PickUp: entregados de los cargados hoy"><span class="vbox"><b id="vanD">0</b>/<b id="vanT">0</b></span><span class="vbar"><i id="vanF"></i></span></button>
+<div id="eta" hidden role="img" aria-label="Hora estimada de fin del pick up"><svg viewBox="0 0 58 64" aria-hidden="true"><path class="o" d="M22 4h14M29 4v9M47 15l4-4"/><circle cx="29" cy="37" r="24"/><path d="M22 4h14M29 4v9M47 15l4-4"/></svg><b id="etaT">--:--</b></div>
+<div id="msg" role="status"></div>
+<div id="editor" hidden>
+<h3>Editar entrega</h3>
+<label for="eco">Empresa</label><select id="eco"><option value="">—</option><option>Paack</option><option>iMile</option></select>
+<label for="ecode">Nº de seguimiento</label><input id="ecode" autocomplete="off">
+<label for="edni">Documento</label><input id="edni" autocomplete="off" autocapitalize="characters">
+<div id="eletter" aria-live="polite"></div>
+<label for="ewho">Recibe</label><select id="ewho"><option>Titular</option><option>Familiar</option><option>Vecino</option><option>Otro</option></select>
+<label for="eadd">Destinatario (etiqueta)</label><input id="eadd" autocomplete="off">
+<label for="edetails">Detalles</label><input id="edetails" autocomplete="off">
+<label for="eaddr">Dirección</label><textarea id="eaddr" rows="3"></textarea>
+<label for="ename">Nombre de quien recibe</label><input id="ename" autocomplete="off">
+<p id="emsg" role="alert"></p>
+<div class="row"><button id="ecancel">Cancelar</button><button id="esave" class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 3v5h7V3M7 21v-7h10v7"/></svg>Guardar cambios</button></div>
+</div>
+</main>
+<script src="i18n.js"></script>
+<script src="zxing.js"></script>
+<script src="ios.js"></script>
+<script src="app.js"></script>
+<button id="iosUpd" type="button" hidden>Nueva versión lista · tocar para actualizar</button>
+</body></html>
