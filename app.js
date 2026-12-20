@@ -395,6 +395,7 @@ function alerts() {
     const limit = now - (getDays() - 7) * 864e5, n = records.reduce((c, r) => c + (r.at < limit), 0);
     if (n) lines.push(`⚠ ${n} ${n === 1 ? 'entrega se borrará' : 'entregas se borrarán'} en menos de 7 días (límite: ${getDays()} días). Súbelo en Ajustes.`);
   }
+  try { if (localStorage.getItem('alertOff') !== today) lines.push(...(window.iosAlerts?.() || [])); } catch { }
   box.replaceChildren(); box.hidden = !lines.length;
   if (!lines.length) return;
   const t = document.createElement('div'); t.className = 'at';
@@ -665,604 +666,79 @@ async function readText(canvas, side) {
   return lines;
 }
 /* --- zonas de reparto: códigos postales y nombres de calles y lugares --- */
-const CPS = '36320 36690 36691 36693 36800 36810 36811 36812 36813 36814 36815 36816 36817 36818';
-const NAMES = `Abetos
-Abreavella
-Acivro
-Adella
-Adro
-Adro De Quintela
-Adro De S. Pedro
-Agrelo
-Aguia
-Albagueira
-Albarren
-Albarronda
-Albarroz
-Aldeas Infantis
-Alexandre Boveda
-Alexandre Bóveda
-Alfonso R. Castelao
-Alfonso Xii
-Alto Da Torre
-Alto Do Soutoxuste
-Alto Do Viso
-Alxán
-Ameixeira
-Amieiro
-Amoedo
-Andarizas
-Anduriña
-Animas
-Antiga Via Do Tren
-Antreleiras
-Apeadeiro
-Arango
-Araucaria
-Arcade O Viso
-Arcade Piñeiro
-Arcade de Riba
-Arcipreste
-Areeiro
-Arribas
-Artilleira
-Arxal
-Arxon
-Aserradeiro
-Asnelle De Abaixo
-Asteleiro
-Auga Enterrada
-Avispeira
-Baixada A Estacion
-Baixada A Vieira
-Baixada O Peirao
-Baixada O Rio
-Baladiña
-Balado
-Balandros
-Baliza
-Banca
-Barcias
-Barcias De Soutoxuste
-Barlovento
-Barracrista
-Barranca De Covas
-Barras
-Barreiro
-Barreiros
-Barrileira
-Barronca Nogueira
-Barroncas
-Besada
-Besado Viso
-Bidueiro
-Blanco Amor
-Boqueiro Do Monte
-Bosques
-Breavella
-Bubela
-Buraca
-Buscal
-Cabadesa
-Cabadiña
-Cabadiñas
-Cabanas
-Cabazo
-Cabeiro
-Cabeiro A Trasmaño
-Cabo De Pedra
-Cabo Dos Fumeiros
-Cacharela
-Cacharela De Reboreda
-Cachopa
-Cadaval
-Caiosa
-Calella
-Calella De D. Basilio
-Calima
-Cambeiros
-Campo Das Redes
-Campo De Cedeira
-Campo De Futbol
-Campo De Quinteiro
-Campo De Saramagoso
-Campos Abertos
-Canabal
-Cancelos
-Canedo
-Canexa
-Canos
-Canudo Vilavella
-Capela
-Carambola
-Caramboleira
-Caramuxo
-Carballal
-Carballeira
-Carballiño
-Carballo
-Carballo De Reboreda
-Cardona
-Carosiña
-Carqueixa
-Carrascal
-Carrasqueira
-Carreira
-Carreira Lagüiña
-Carreiras De Cabeiro
-Carreiro Da Auga
-Carreteira
-Carrizas De Abaixo
-Cartas
-Casal
-Casal De Reboreda
-Casal Do Monte
-Casal Viso
-Casas Vellas
-Casetas
-Castañal
-Castañal De Quintela
-Castañal De S. Pedro
-Castelao
-Castelo
-Castiñeira
-Castiñeira-Amoedo
-Castiñeiro
-Castiñeiros
-Casto Sampedro
-Castro
-Cavada
-Cavadas De Vilar
-Cavadiñas
-Cañizo
-Cedeira
-Centro Cultural
-Cerdeira
-Cerqueiro
-Cerrado Monte
-Cesantes
-Chachiñas
-Chan Cova
-Chan Da Cova De Vilar
-Chan Das Pipas
-Chans
-Chapela
-Chopo
-Chousa
-Cidadelle
-Cimadevila
-Cipreses
-Cirina
-Cocheiros
-Cocheras
-Cochiño
-Cocho
-Cocho De Cabeiro
-Cocho Do Muiño
-Cochos
-Cochón
-Cociña Aberta
-Codeseiras
-Colexio
-Colexio De Reboreda
-Colmeas
-Condesa De Torrecedeira
-Constitucion 1812
-Contixe
-Cooperativa
-Corisco
-Cormoran
-Cornido
-Correola
-Cortes
-Coruta
-Coruxa
-Coruxo
-Costa Barreira
-Costa Cabeiro
-Costa Da Igrexa
-Costa Da Peneda
-Costa Da Torre
-Costa De Pregal
-Costa Mouriño
-Costal
-Costeira
-Cotacha
-Cotarelo
-Cotiño
-Cotiño Asnelle De Abaixo
-Cotiño De Reboreda
-Coto Da Raposa
-Coto De Reboreda
-Coto Do Coello
-Coto Do Gran
-Coutada
-Coutada Grande
-Coutada Nova
-Coutadas
-Coutade Costeira
-Coutadiña
-Coutavella
-Couto
-Cova Serpe
-Covelo
-Covelos
-Coviñas
-Crego
-Cribeiro
-Cristo
-Cruceiro
-Cruceiro De Ventosela
-Cubillon
-Cuncheira
-Cupiño
-Curros
-Curtiñas
-Cusqueiro
-Devesa
-Devesa De Quintela
-Dia Da Muller Traballadora
-Doctor Duran
-Doctor Gonzalo Morant
-Dorna
-Driza
-Eduardo Pondal
-Eide Andrea
-Eide Mouriño
-Eidereitiño
-Eido Da Neta
-Eido Da Vella
-Eido De Arriba
-Eido De Bras
-Eido Do Caroi
-Eido Do Ferreiro
-Eido Vello
-Eidos
-Eidos De S. Pedro
-Eira Da Lamosa
-Eira De Benita
-Eira Pedriña
-Eirado
-Eivello Viso
-Emigrante
-Encrucillada
-Ernestina Otero
-Ervedo
-Escredo
-Esfarrapada
-Espiga
-Espirito Santo
-Espiño
-Estacion
-Esteiro
-Esteiron
-Estorniño
-Estripeiro
-Estrobo
-Figueiral
-Figueiras De Reboreda
-Figueroa
-Fisga
-Fixon Vilar
-Fogueteiro
-Folon
-Fonderisco
-Fondo De Ventosela
-Fondo Do Canudo
-Fontaíña
-Fonte Agra
-Fonte Costa
-Fonte Coviña
-Fonte Da Lama
-Fonte Da Lata
-Fonte Das Pexegueiras
-Fonte De Neira
-Fonte De Pousada
-Fonte De Ribas
-Fonte De Saramagoso
-Fonte Do Cocho
-Fonte Do Escredo
-Fonte Do Mouro
-Fonte Do Pazo
-Fonte Do Rial
-Fonte Do Santo
-Fonte Dos Banquiños
-Fontes
-Fontiña
-Fontiñas
-Foque
-Forestal
-Formiga
-Forneira
-Forno
-Frades
-Fradesa
-Fraga
-Fragua
-Frances
-Francesa
-Freixeiros
-Freixo
-Furna
-Gaio
-Gaivota
-Galana
-Galleiro
-Gamela
-Ganga
-Gataladras
-Gavian
-Gorgollon
-Gralla
-Granxa De Vilar
-Granxas
-Grañas
-Grila
-Grilas
-Guisas
-Hedra
-Horta
-Hospital
-Igrexa
-Igrexa Cabeiro
-Igrexa De Reboreda
-Igrexa De Ventosela
-Igrexa De Vilar
-Igrexa Vella
-Insua
-Isidoro Queimaliños
-Jose Fernandez Lopez
-Jose Regojo
-Lagoa
-Lagoa De Millarada
-Lagoeiro
-Lagos
-Lameira
-Lameira De Quintela
-Lameiriñas
-Lameiro
-Landin
-Landra
-Landreira
-Lanzos
-Laranxeira De Reboreda
-Laranxo
-Laredo
-Laredo Abaixo
-Laredo Arriba
-Lavanco
-Lavandeira
-Lavandeira De Reboreda
-Lavandeira Do Viso
-Laxe
-Laxes
-Laxes De Reboreda
-Leira
-Leira Do Muiño
-Leira Longa
-Leiton
-Limoeiro
-Lomba
-Lombo
-Lombo De Ventosela
-Longarela
-Longra
-Lopas
-Loural
-Loureiro
-Loureiro De Reboreda
-Loureiros
-Louriña
-Lousa
-Luceiro
-Lugar De Vaqueiro
-Manolito
-Manuel Rodriguez Casal
-Marina
-Marisma
-Marote
-Mato Do Lombo
-Meixon Frio
-Mellora
-Mendiño
-Merendeiro
-Merlo
-Milixosa
-Millada
-Mimosa
-Minada
-Miraflores
-Miramar
-Mision
-Miña
-Miñoteira
-Moega
-Monte Catuxa
-Monte Da Costa
-Monte Da Nogueira
-Monte De Costeira
-Monte De Ervela
-Monte Do Cuco
-Monte Gracia
-Monte Leite
-Monterraso
-Moreira
-Moreira De Soutoxuste
-Moscalleira
-Moucheiro
-Moucho
-Mouras
-Mouriño
-Mouriño De Vilar
-Muiño
-Muiño Muro
-Muiño Porto
-Muradas
-Muro Novo
-Muxeira
-Navarros
-Nebeda
-Negueiride
-Nespereira
-Nisal
-Nogueira
-Nogueiral
-Novas
-Noves
-Oliveira
-Olmos
-Outeiral
-Outeiro
-Outide
-Padre Crespo
-Padre Sarmiento
-Palangre
-Panelo
-Panquente
-Pantalla
-Papuxa
-Parada
-Pardal
-Parque
-Parra
-Parroco Don Luis
-Parrulo
-Pasan
-Patelo
-Patoucha
-Patrimonio
-Pazo De Soutoxuste
-Pazon
-Pazos De Borben
-Pe Do Pandeiro
-Pedreira
-Pedriñas
-Pedro Floriani
-Pedro Morto
-Peirao
-Peiteados
-Pelourenza
-Penedo
-Penedos
-Penisal
-Perdiz
-Peregrinos
-Pereira
-Pereiras
-Pereiriña
-Pereiriñas
-Petadarriba
-Pexegueiro
-Pica Morena
-Picho
-Picota
-Picoto
-Picoutos
-Pillapiscos
-Pinal
-Pita Do Monte
-Piñeiral
+const CPS = '36940 36945 36946 36947 36949 36950 36954 36955 36957 36958 36959'; /* iPhone 1.0.2: Cangas y Moaña */
+const NAMES = `Cangas
+Cangas Do Morrazo
+Aldán
+Hío
+O Hío
+Coiro
+Darbo
+Donón
+Espiñeira
+Herbello
+Iglesario
+Liméns
+Menduíña
+Nerga
+Pintens
 Piñeiro
-Piñeiros
-Piñon
-Pomba
-Ponteareas
-Pontesampaio
-Ponteseca
-Porta Levada
-Portavella
-Portela
-Porto Cabeiro
-Porto Do Rio
-Poste
-Pousadoura
-Pousiño
-Pouso De Abaixo
-Pouso De Arriba
-Poza Da Lagoa
-Poza Do Monico
-Poza Do Rego
-Pozo
-Pozovello
-Praia De Cabanas
-Praia De Cesantes
-Praia De Rande
-Prata
-Prego De Montaos
-Presa
-Punta Da Canteira
-Punta Do Socorro
-Quinta De Vilar
-Quintan
-Quinteiro
-Quintela
-Quirincosta
-Quiringosta
-Quiringosta De Ventosela
-Rabadeira De Reboreda
-Rabuñade
-Raimundo Cal Fernandez
-Rains
-Real De Angoren
-Real De Cesantes
-Reboreda
-Redondela
-Redondela-Peinador
-Reveriano Soutullo
-Ribadavia
-Ribeira
-Riofrio
-Rosalía de Castro
-Salgueiral
-San Antonio
+San Cibrán
+Vilanova
+Vilariño
+Gandón
+A Pedreira
+A Retirosa
+As Gruncheiras
+O Espírito Santo
+O Forte
+Reboredo
+Romarigo
+Rozada
+A Magdalena
+A Serra De Poente
+Balea
+Cima De Vila
+Cunchido
+O Seixo
 San Pedro
-San Telmo
-San Xoan De Arcal
-Santa Mariña
-Santiago Apostolo
-Santo Paio De Abaixo
-Santo Paio De Arriba
-Saxamonde
-Sendeiro De Mirons
-Sobreiro Do Carboeiro
-Souto
-Souto De Reboreda
-Souto De Ventosela
-Soutomaior
-Soutoxuste
-Subida A Estacion
-Suso Vaamonde
-Telleira
-Telmo Bernardez
-Torrade
-Torre De Calle
-Torreiro Do Viso
-Torres Agrelo
-Trasmañó
-Trigueira
-Troco
-Valchamade
-Varredoura
-Veiga Da Porta Reboreda
-Veiga Dos Eidos
-Veiga do Eido
-Vella De Quintela
-Vello De Reboreda
-Ventosela
-Vilaflores
-Vilar Do Mato
-Vilar de Infesta
-Xacobeo
-Xeneral Rubin
-Xestal
-Xesteira
-Xilgaro
-Xirin
-Xoan Manuel Pereira
-Xosé Solla
-Xunqueira
-Yañez
-Zabaris`;
+San Roque Do Monte
+Ximeu
+Rodeira
+Moaña
+San Martiño
+Meira
+Tirán
+Domaio
+Virxe Do Carme
+A Seara
+O Con
+Quintela
+Abelendo
+Ameixoada
+Broullón
+O Casal
+O Cruceiro
+O Calvar
+Calvar
+A Costa
+Palmas
+Verdeal
+A Marrúa
+Paradela
+O Piñeiro
+Redondo
+Sabaceda
+Verducedo
+Xaldeiro
+Xogo Da Bóla
+Pontillón
+Canixada
+Prado
+Fragata Batalla Del Callao
+Daniel Castelao
+Castelao
+Enrique Rubido De La Gándara`;
 const myCps = () => (localStorage.getItem('cps') || CPS).match(/\d{5}/g) || [];
 /* los que añadas en Ajustes se suman a los de serie */
 const ownNames = () => localStorage.getItem('names') || '';
@@ -1292,8 +768,8 @@ const junk = t => NOISE.test(t) || /\d{7,}/.test(t.replace(PHONE, '')) || /[A-Z]
 const hasNumber = t => /(?<!\d)\d{1,4}[º°ª]?[A-Z]?(?!\d)|\bs\/n\b/i.test(t.replace(PHONE, ''));
 
 /* une los trozos que están en la misma fila */
-const CPTOWN = { 36690: 'Soutomaior', 36691: 'Soutomaior', 36320: 'Vilaboa' };
-const TOWNS = ['Redondela', 'Soutomaior', 'Pontevedra', 'Vilaboa', 'Cangas', 'Moaña', 'Vigo', 'Marín', 'Mos', 'Porriño', 'Arcade', 'Ponte Caldelas', 'Cotobade', 'Cuntis', 'Caldas de Reis'];
+const CPTOWN = { 36690: 'Soutomaior', 36691: 'Soutomaior', 36320: 'Vilaboa', 36940: 'Cangas', 36945: 'Cangas', 36946: 'Cangas', 36947: 'Cangas', 36949: 'Cangas', 36950: 'Moaña', 36954: 'Moaña', 36955: 'Moaña', 36957: 'Moaña', 36958: 'Moaña', 36959: 'Moaña' };
+const TOWNS = ['Cangas', 'Moaña', 'Bueu', 'Redondela', 'Soutomaior', 'Pontevedra', 'Vilaboa', 'Vigo', 'Marín', 'Mos', 'Porriño', 'Arcade', 'Ponte Caldelas', 'Cotobade', 'Cuntis', 'Caldas de Reis'];
 const CPFIX = { O: '0', Q: '0', D: '0', U: '0', H: '8', B: '8', S: '5', I: '1', l: '1', Z: '2' };
 const cleanRow = t => t
   .replace(/\bpkg\s*\d+\s*(of|0f|de)\s*\d+.*$/i, '').replace(/\d+(?:[.,\s]\d+)?\s*kgs?\.?/gi, '').replace(/(?<!\d)\d{9,}(?!\d)/g, '')
@@ -1367,7 +843,7 @@ function cleanName(t) {
     else words.push(x);
   }
   /* "MANUEL MARTINEZ" o "maria" se escriben como un nombre */
-  const flat = words.join(' ').replace(/\b\p{Lu}{3,}\b/gu, w => PARTICLE.test(w.toLowerCase()) ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()), mixed = /\p{Ll}/u.test(flat) && /\p{Lu}/u.test(flat);
+  const flat = words.join(' ').replace(/(?<!\p{L})\p{Lu}{3,}(?!\p{L})/gu, w => PARTICLE.test(w.toLowerCase()) ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()), mixed = /\p{Ll}/u.test(flat) && /\p{Lu}/u.test(flat);
   return fixName(mixed ? flat : words.map((x, i) => { const low = x.toLowerCase(); return i && PARTICLE.test(low) ? low : low.replace(/(^|[-'’])\p{L}/gu, m => m.toUpperCase()); }).join(' '));
 }
 const asName = r => { const t = cleanName(r.text); return looksName(t) ? { t, conf: r.conf ?? 0.9 } : null; };
@@ -1495,6 +971,9 @@ function candidates(lines) {
     { const j = street.join(' '); if (!(/\p{L}{4}/u.test(j) || (/\p{L}{3}/u.test(j) && /\d/.test(j)))) street = []; }
     if (!/\p{L}{3}/u.test(town)) town = '';
     /* primero tus zonas; el resto se lee igual que antes */
+    /* 1.0.2: remitente de Amazon (almacén o devoluciones): su nombre va pegado a la calle de ese bloque */
+    if (header !== 'to') { const ia = block.findIndex(r => /amazon|amzl|devoluciones/i.test(r.text)); if ((ia >= 0 && ia <= Math.max(at, 0) + 2) || /amazon|amzl/i.test(text)) header = 'from'; }
+    if (/^(08820|08107|08755|45200|19208|50197|41703|28906)$/.test(cp)) continue; /* otros almacenes de Amazon */
     const region = mine || /^36/.test(cp) ? 20 : /^(15|27|32)/.test(cp) ? 8 : 0;
     const score = region + (street.length ? 6 : 0) + (keyword || inline ? 3 : 0) + (town ? 4 : 0) + (header === 'to' ? 15 : header === 'from' ? -40 : 0);
     let who = header === 'from' || (!header && at < 0) ? { t: '', conf: 0 } : /* sin calle ni título, la línea de encima es la calle, no el nombre */ findName(block, at, header, headerRow);
@@ -1567,7 +1046,7 @@ function readAddress(canvas, photo, raw) {
     let best = await read(canvas, 960);
     let turn = vertical ? 1 : 0;
     /* la franja casi nunca dice si la etiqueta está de lado: se mira la foto entera */
-    if (!vertical && raw && !sure(best)) { turn = await sideOf(await raw); if (turn) best = { score: 0, name: '', conf: 0, address: '', others: [] }; }
+    if (!vertical && raw) { turn = await sideOf(await raw); if (turn) best = { score: 0, name: '', conf: 0, address: '', others: [] }; }
     const sideways = !!turn, good = () => best.score >= 30 && best.name && best.conf >= 0.85;
     const skip = () => job !== mine && !mine.saved;
     let rawDone = false;
@@ -1575,8 +1054,9 @@ function readAddress(canvas, photo, raw) {
       /* etiqueta girada: la franja corta las líneas, así que se usa la foto entera */
       if (raw) canvas = await raw; else if (photo) canvas = await photo;
       best = await read(rotate(canvas, turn));
-      if (!good() && !skip()) merge(await read(rotate(canvas, 4 - turn)));
-      if (!good() && !skip()) merge(await read(canvas));
+      const half = () => best.address && best.name && best.conf >= 0.8;
+      if (!good() && !half() && !skip()) merge(await read(rotate(canvas, 4 - turn)));
+      if (!best.address && !skip()) merge(await read(canvas));
     } else if (!sure(best) && !skip()) {
       if (job === mine) fill(best.address, best.name); /* lo que ya se sabe, a la vista */
       if (photo) canvas = await photo;

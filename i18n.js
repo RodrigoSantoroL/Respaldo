@@ -23,6 +23,17 @@
 
   /* frases completas (texto del nodo entero) */
   var EX = {
+    "Fotos de entregas": "Fotos de entregas",
+    "El iPhone no deja que una web guarde fotos en la galería sin preguntar. Por eso las fotos se guardan aquí al momento y las pasas a Fotos todas juntas con un toque.": "O iPhone non deixa que unha web garde fotos na galería sen preguntar. Por iso as fotos gárdanse aquí ao momento e pásalas a Fotos todas xuntas cun toque.",
+    "Guardar en la app y pasarlas luego": "Gardar na app e pasalas despois",
+    "Pedir «Guardar imagen» tras cada foto": "Pedir «Gardar imaxe» tras cada foto",
+    "Guardar todas en Fotos": "Gardar todas en Fotos",
+    "Borrar las ya pasadas a Fotos": "Borrar as xa pasadas a Fotos",
+    "Todas las fotos están ya en Fotos.": "Todas as fotos están xa en Fotos.",
+    "Foto guardada ✓ (pásalas a Fotos en Ajustes)": "Foto gardada ✓ (pásaas a Fotos en Axustes)",
+    "¿Borrar de la app las fotos que ya están en Fotos?": "Borrar da app as fotos que xa están en Fotos?",
+    "Fotos borradas de la app ✓": "Fotos borradas da app ✓",
+    "Pon el iPhone en vertical. Para que no gire, activa el bloqueo de rotación en el Centro de control.": "Pon o iPhone en vertical. Para que non xire, activa o bloqueo de rotación no Centro de control.",
     "Instálala:": "Instálaa:",
     "en Safari toca el botón Compartir y luego «Añadir a pantalla de inicio». Así funciona sin internet y no se borran los datos.": "en Safari toca o botón Compartir e logo «Engadir á pantalla de inicio». Así funciona sen internet e non se borran os datos.",
     "La copia se guarda cifrada con tu contraseña. Guárdala en Archivos, en Drive o envíatela. Para restaurarla hace falta esa contraseña.": "A copia gárdase cifrada co teu contrasinal. Gárdaa en Arquivos, en Drive ou envíaa a ti mesmo. Para restaurala cómpre ese contrasinal.",
@@ -99,6 +110,11 @@
   };
   /* trozos de frase (para textos con números o fechas dentro) */
   var PH = [
+    ["fotos sin pasar", "fotos sen pasar"],
+    ["foto sin pasar", "foto sen pasar"],
+    ["fotos pasadas a Fotos", "fotos pasadas a Fotos"],
+    ["fotos listas", "fotos listas"],
+    ["(Ajustes → Fotos de entregas)", "(Axustes → Fotos de entregas)"],
     ['La foto NO se ha guardado', 'A foto NON se gardou'], ['cancelado', 'cancelado'],
     ['Hay una entrega que no se puede leer.', 'Hai unha entrega que non se pode ler.'],
     ['ERROR: no se han podido abrir los datos.', 'ERRO: non se puideron abrir os datos.'],

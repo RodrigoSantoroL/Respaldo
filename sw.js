@@ -1,6 +1,6 @@
 'use strict';
 /* Respaldo iOS: guarda la app entera en el móvil para que funcione sin internet. */
-const VERSION = 'respaldo-ios-1.0.1';
+const VERSION = 'respaldo-ios-1.0.2';
 const FILES = [
   './',
   "app.js",

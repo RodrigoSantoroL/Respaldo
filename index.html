@@ -120,7 +120,7 @@ video{opacity:0;transition:opacity .15s}video.live{opacity:1}video::-webkit-medi
 #zone i,.zone i{position:absolute;left:6%;right:6%;top:50%;height:1px;background:#39ff14;box-shadow:0 0 4px #39ff14}
 
 #today{text-align:center;font-weight:800;margin:12px 0 4px;line-height:1.35}
-#quick,#pudo,#pickup,#cfg{display:flex;flex-direction:column;min-height:calc(100dvh - 150px)}
+#quick,#pudo,#pickup,#cfg{display:flex;flex-direction:column;min-height:calc(var(--appvh,100dvh) - 150px)}
 #quick[hidden],#pudo[hidden],#pickup[hidden],#cfg[hidden]{display:none}
 #all{position:relative}#unl{display:none;background:#e90202;color:#fff;border:0;position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:5;padding:14px 22px;border-radius:14px;font-size:16px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.3)}#all.locked #unl{display:block}#all.locked>*:not(#unl){filter:blur(10px);pointer-events:none;user-select:none}
 .wm{flex:none;margin:auto auto 4px;pointer-events:none;background:#e90202;opacity:.1}
@@ -160,7 +160,13 @@ button,nav,#bar,#van,#eta{-webkit-user-select:none;user-select:none;-webkit-touc
 body{overscroll-behavior-y:none}
 /* modo claro: la hora y la batería del iPhone van en blanco, así que la franja de arriba es oscura */
 :root.light nav{box-shadow:inset 0 env(safe-area-inset-top,0px) 0 0 #1b2026}
-body.kb #bar,body.kb #msg{transform:translateY(calc(-1 * var(--kb,0px)))}
+/* 1.0.2: con el teclado abierto la barra de abajo se oculta (no se mueve); sin rebote al desplazar */
+html.ioskb #bar,html.ioskb #van,html.ioskb #eta{visibility:hidden}
+html,body{overscroll-behavior:none}
+html{background:var(--bg);min-height:100%;min-height:calc(100% + env(safe-area-inset-top,0px))}body{min-height:100%;background:var(--bg)}
+#iosRot{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;background:#111418;color:#eef1f4;font-size:19px;line-height:1.4}
+@media (orientation:landscape) and (max-height:500px){#iosRot{display:flex}}
+#photoInfo{margin:8px 0}
 #iosInstall{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--box);font-size:14px;line-height:1.35}
 #iosInstall b{color:#e90202}#iosInstall p{margin:0;flex:1}#iosInstall button{width:auto;padding:4px 10px;flex:none}
 #iosUpd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:50;width:auto;padding:8px 14px;background:#157f3b;color:#fff;border:0;border-radius:20px;box-shadow:0 3px 10px #0006}
@@ -174,6 +180,7 @@ body.kb #bar,body.kb #msg{transform:translateY(calc(-1 * var(--kb,0px)))}
 
 <main id="app">
 <nav><button data-tab="new" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>Estándar</button><button data-tab="quick"><i class="f1" aria-hidden="true"></i>Rápida</button><button data-tab="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Archivo</button><button data-tab="pudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5v8l-9 5-9-5zM3 9l9 5 9-5M12 14v8M7.500 6.500l9 5"/></svg>Pudo</button><button data-tab="pickup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l3 3.5V16h-7zM6.500 15.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4M17 15.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4"/></svg>PickUp</button><button data-tab="cfg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Ajustes</button><i id="ind"></i></nav>
+<div id="iosRot">Pon el iPhone en vertical. Para que no gire, activa el bloqueo de rotación en el Centro de control.</div>
 <div id="iosInstall" hidden><p><b>Instálala:</b> en Safari toca el botón Compartir y luego «Añadir a pantalla de inicio». Así funciona sin internet y no se borran los datos.</p><button id="iosInstallX" type="button" class="minor" aria-label="Ocultar">✕</button></div>
 <div id="alert" hidden></div>
 
@@ -267,6 +274,12 @@ body.kb #bar,body.kb #msg{transform:translateY(calc(-1 * var(--kb,0px)))}
 <button id="bpass" class="minor" type="button">Cambiar la contraseña de las copias</button>
 <p id="copyState" role="status"></p></details>
 
+<details class="card" id="photoCard"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7"/></svg></span>Fotos de entregas</summary>
+<p class="help">El iPhone no deja que una web guarde fotos en la galería sin preguntar. Por eso las fotos se guardan aquí al momento y las pasas a Fotos todas juntas con un toque.</p>
+<select id="photoMode" aria-label="Fotos"><option value="app">Guardar en la app y pasarlas luego</option><option value="now">Pedir «Guardar imagen» tras cada foto</option></select>
+<p id="photoInfo" class="help"></p>
+<button id="photoAll" class="ok" type="button">Guardar todas en Fotos</button>
+<button id="photoDel" class="minor" type="button">Borrar las ya pasadas a Fotos</button></details>
 <details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2"/></svg></span>Recordatorio de copia</summary>
 <p class="help">En iPhone no hay copia automática en Drive. La app te avisa arriba cuando toca hacer una copia.</p>
 <select id="remind" aria-label="Recordatorio de copia"><option value="1">Avisar cada día</option><option value="2">Avisar cada 2 días</option><option value="3">Avisar cada 3 días</option><option value="7">Avisar cada semana</option><option value="0">No avisar</option></select></details>
@@ -299,7 +312,7 @@ body.kb #bar,body.kb #msg{transform:translateY(calc(-1 * var(--kb,0px)))}
 <label for="days">Borrar entregas con más de (días)</label><input id="days" type="number" min="7" max="365">
 <label for="file">Restaurar una copia (desde iCloud Drive)</label><input id="file" type="file" accept=".json,application/json">
 <p id="storeState"></p></details>
-<p id="about">Respaldo iOS · versión 1.0.1<br>© 2026 Rodrigo Santoro. Todos los derechos reservados.</p>
+<p id="about">Respaldo iOS · versión 1.0.2<br>© 2026 Rodrigo Santoro. Todos los derechos reservados.</p>
 <div class="wm logom" aria-hidden="true"></div>
 </section>
 <div id="shooter" hidden><video id="pvideo" playsinline muted></video>

@@ -3,7 +3,8 @@
    ML Kit no existe en iPhone, así que mlkit y mlbar NO se definen: app.js usa entonces su propio lector
    (PaddleOCR dentro del móvil) para nombre y dirección, y zxing para los códigos. */
 (function () {
-  const IOS_VERSION = '1.0.1';
+  const IOS_VERSION = '1.0.2';
+  const sayIt = t => { try { say(t); } catch { } }; /* say() es de app.js */
   window.IOS_VERSION = IOS_VERSION;
   const call = (fn, ...a) => { try { const f = window[fn]; if (typeof f === 'function') f(...a); } catch (e) { console.error(e); } };
   const later = (fn, ...a) => setTimeout(() => call(fn, ...a), 0);
@@ -86,8 +87,62 @@
   const jsonFile = (name, content) => { const d = new Date(), two = n => String(n).padStart(2, '0');
     return new File([content], `Respaldo-copia-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.json`, { type: 'application/json' }); };
 
+  /* --- fotos (1.0.2): el iPhone no deja que una web las meta en la galería sin preguntar.
+     Modo «app» (por defecto): se guardan al momento aquí, cifradas, y se pasan a Fotos todas juntas. */
+  const PDB = () => new Promise((ok, ko) => { const r = indexedDB.open('respaldo-fotos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+  const ptx = async (mode, fn) => { const d = await PDB(); return new Promise((ok, ko) => { const t = d.transaction('p', mode), r = fn(t.objectStore('p')); t.oncomplete = () => { d.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { d.close(); ko(t.error); }; }); };
+  const photoKey = () => (typeof key !== 'undefined' && key) ? key : null; /* la misma clave del móvil que cifra las entregas */
+  let pending = 0, ready = null; /* fotos sin pasar a Fotos; archivos ya preparados para el botón */
+  async function photoCount() {
+    try { const all = await ptx('readonly', st => st.getAll()); pending = all.filter(x => !x.saved).length; } catch { pending = 0; }
+    const i = document.getElementById('photoInfo');
+    if (i) i.textContent = T(pending ? `${pending} ${pending === 1 ? 'foto sin pasar' : 'fotos sin pasar'} a Fotos.` : 'Todas las fotos están ya en Fotos.');
+    const b = document.getElementById('photoAll'); if (b) b.disabled = !pending;
+    return pending;
+  }
+  async function prepare() {
+    const k = photoKey(); if (!k) return [];
+    const all = (await ptx('readonly', st => st.getAll())).filter(x => !x.saved);
+    const out = [];
+    for (const x of all) { try { const d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: x.iv }, k, x.data); out.push({ id: x.id, file: new File([d], x.name, { type: 'image/jpeg' }) }); } catch { } }
+    return ready = out;
+  }
+  async function keepPhoto(name, bytes) {
+    const k = photoKey(); if (!k) throw new Error('sin clave');
+    const iv = crypto.getRandomValues(new Uint8Array(12)), data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, bytes);
+    await ptx('readwrite', st => st.add({ name, at: Date.now(), iv, data, saved: false }));
+    ready = null; await photoCount();
+  }
+  async function saveAll() {
+    const list = ready || await prepare();
+    if (!list.length) return photoCount();
+    const ids = list.map(x => x.id), files = list.map(x => x.file);
+    const mark = async () => { await ptx('readwrite', st => { for (const id of ids) { const g = st.get(id); g.onsuccess = () => { const v = g.result; if (v) { v.saved = true; v.savedAt = Date.now(); st.put(v); } }; } }); ready = null; await photoCount(); sayIt(T(`${files.length} ${files.length === 1 ? 'foto pasada' : 'fotos pasadas'} a Fotos ✓`)); try { typeof alerts === 'function' && alerts(); } catch { } };
+    const share = async () => { try { if (navigator.canShare && !navigator.canShare({ files })) throw Object.assign(new Error(), { name: 'x' }); await navigator.share({ files }); return 'ok'; } catch (e) { return e && e.name === 'AbortError' ? 'cancel' : e && e.name === 'NotAllowedError' ? 'gesture' : 'error'; } };
+    const r = await share();
+    if (r === 'ok') return mark();
+    if (r === 'cancel') return;
+    if (r === 'error') { for (const f of files) downloadFile(f); return; }
+    /* Safari pidió otro toque: ventana con el botón */
+    closeSheet(); sheet = document.createElement('div'); sheet.id = 'iosSheet';
+    const box = document.createElement('div'); box.className = 'box';
+    const h = document.createElement('p'); h.className = 'h'; h.textContent = T(`${files.length} ${files.length === 1 ? 'foto lista' : 'fotos listas'}`);
+    const go = document.createElement('button'); go.className = 'ok'; go.type = 'button'; go.textContent = T('Guardar en Fotos');
+    const no = document.createElement('button'); no.className = 'minor'; no.type = 'button'; no.textContent = T('Cerrar');
+    go.onclick = async () => { const r2 = await share(); if (r2 !== 'gesture') closeSheet(); if (r2 === 'ok') mark(); };
+    no.onclick = closeSheet; box.append(h, go, no); sheet.append(box); document.body.append(sheet);
+  }
+  async function tidyPhotos() { /* las ya pasadas a Fotos se borran a los 2 días */
+    try { const lim = Date.now() - 2 * 864e5; await ptx('readwrite', st => { const r = st.openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return; if (c.value.saved && (c.value.savedAt || 0) < lim) c.delete(); c.continue(); }; }); } catch { }
+  }
+  window.iosAlerts = () => pending ? [T(`📷 ${pending} ${pending === 1 ? 'foto sin pasar' : 'fotos sin pasar'} a Fotos (Ajustes → Fotos de entregas).`)] : [];
   function savePhoto(name, b64) {
-    const file = new File([unb64(b64)], name, { type: 'image/jpeg' });
+    const bytes = unb64(b64);
+    if (localStorage.getItem('photoMode') !== 'now') {
+      keepPhoto(name, bytes).then(() => { sayIt(T('Foto guardada ✓ (pásalas a Fotos en Ajustes)')); try { alerts(); } catch { } }, e => call('photoSaved', false, String(e && e.message || e)));
+      return;
+    }
+    const file = new File([bytes], name, { type: 'image/jpeg' });
     offer(file, { image: true, title: 'Foto hecha con la marca de agua', button: 'Guardar en Fotos',
       done: (ok, why) => call('photoSaved', ok, why) });
   }
@@ -190,15 +245,47 @@
     autoOff() { }, pickAuto() { later('autoPicked', false, 'no disponible en iPhone'); }, autoWrite() { later('autoDone', false, 'no disponible en iPhone'); }
   };
 
-  /* --- teclado: la barra de abajo sube por encima del teclado, como en Android --- */
+  /* --- teclado (1.0.2): nada se mueve; mientras está abierto, la barra de abajo se oculta ---
+     (antes subía con el teclado y en iPhone daba saltos arriba y abajo) */
   const vv = window.visualViewport;
   if (vv) {
+    let open = false;
     const kb = () => {
-      const h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      document.documentElement.style.setProperty('--kb', (h > 80 ? h : 0) + 'px');
-      document.documentElement.classList.toggle('kbon', h > 80); if (document.body) document.body.classList.toggle('kb', h > 80);
+      const now = window.innerHeight - vv.height > 150;
+      if (now !== open) { open = now; document.documentElement.classList.toggle('ioskb', now); }
     };
-    vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb);
+    vv.addEventListener('resize', kb);
+  }
+  /* alto de pantalla fijo: solo cambia si cambia el ancho (girar), no al desplazar ni con el teclado */
+  let lastW = 0;
+  const appvh = () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; document.documentElement.style.setProperty('--appvh', window.innerHeight + 'px'); };
+  appvh(); addEventListener('resize', appvh);
+  try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => { }); } catch { }
+
+  /* --- cámara (1.0.2): una sola petición de permiso mientras la app siga abierta ---
+     La app abre y cierra la cámara en cada escaneo. En iPhone cada apertura puede volver a pedir permiso,
+     así que se abre una vez y cada escaneo usa una copia; al terminar, la cámara queda en pausa 3 minutos. */
+  const md = navigator.mediaDevices;
+  if (md && md.getUserMedia) {
+    const orig = md.getUserMedia.bind(md);
+    let master = null, users = 0, idle = 0;
+    const live = () => master && master.getVideoTracks().some(t => t.readyState === 'live');
+    const release = () => { clearTimeout(idle); if (master) master.getTracks().forEach(t => t.stop()); master = null; users = 0; };
+    md.getUserMedia = async c => {
+      if (!c || !c.video || c.audio) return orig(c);
+      try {
+        if (!live()) { release(); master = await orig(c); }
+        clearTimeout(idle); master.getTracks().forEach(t => { t.enabled = true; });
+        const s = master.clone(); users++;
+        for (const t of s.getTracks()) {
+          const stop = t.stop.bind(t); let done = false;
+          t.stop = () => { stop(); if (done) return; done = true;
+            if (--users <= 0) { users = 0; if (master) master.getTracks().forEach(x => { x.enabled = false; }); clearTimeout(idle); idle = setTimeout(release, 180000); } };
+        }
+        return s;
+      } catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'NotFoundError')) throw e; release(); return orig(c); }
+    };
+    document.addEventListener('visibilitychange', () => { if (document.hidden && users <= 0) release(); });
   }
 
   /* --- que Safari no borre los datos, y funcionar sin internet --- */
@@ -235,6 +322,16 @@
     if (inst && !standalone && localStorage.getItem('installOff') !== '1') inst.hidden = false;
     const x = document.getElementById('iosInstallX'); if (x) x.onclick = () => { localStorage.setItem('installOff', '1'); inst.hidden = true; };
     const u = document.getElementById('iosUpd'); if (u) u.onclick = () => { const w = window.IOS_REG && window.IOS_REG.waiting; if (w) { window.IOS_UPDATE = true; w.postMessage('skip'); } else location.reload(); };
+    const pm = document.getElementById('photoMode');
+    if (pm) { pm.value = localStorage.getItem('photoMode') || 'app'; pm.onchange = e => localStorage.setItem('photoMode', e.target.value); }
+    const pa = document.getElementById('photoAll'); if (pa) pa.onclick = saveAll;
+    const pd = document.getElementById('photoDel'); if (pd) pd.onclick = async () => {
+      if (!confirm('¿Borrar de la app las fotos que ya están en Fotos?')) return;
+      try { await ptx('readwrite', st => { const r = st.openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return; if (c.value.saved) c.delete(); c.continue(); }; }); } catch { }
+      sayIt(T('Fotos borradas de la app ✓')); photoCount();
+    };
+    const pc = document.getElementById('photoCard'); if (pc) pc.addEventListener('toggle', () => { if (pc.open) { photoCount(); prepare().catch(() => { }); } });
+    tidyPhotos().then(photoCount).then(() => { try { pending && typeof alerts === 'function' && alerts(); } catch { } });
     const r = document.getElementById('remind');
     if (r) { r.value = localStorage.getItem('remind') || '1'; r.onchange = e => { localStorage.setItem('remind', e.target.value); try { window.alertsNow && window.alertsNow(); } catch { } }; }
   }
