@@ -3,7 +3,7 @@
    ML Kit no existe en iPhone, así que mlkit y mlbar NO se definen: app.js usa entonces su propio lector
    (PaddleOCR dentro del móvil) para nombre y dirección, y zxing para los códigos. */
 (function () {
-  const IOS_VERSION = '1.1.1';
+  const IOS_VERSION = '1.1.2';
   const sayIt = t => { try { say(t); } catch { } }; /* say() es de app.js */
   window.IOS_VERSION = IOS_VERSION;
   const call = (fn, ...a) => { try { const f = window[fn]; if (typeof f === 'function') f(...a); } catch (e) { console.error(e); } };
@@ -289,9 +289,9 @@
   appvh(); addEventListener('resize', appvh);
   try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => { }); } catch { }
 
-  /* --- cámara (1.0.2): una sola petición de permiso mientras la app siga abierta ---
-     La app abre y cierra la cámara en cada escaneo. En iPhone cada apertura puede volver a pedir permiso,
-     así que se abre una vez y cada escaneo usa una copia; al terminar, la cámara queda en pausa 3 minutos. */
+  /* --- cámara: cada escaneo usa una copia de la misma cámara ---
+     (1.1.2) al terminar se apaga del todo a los 3 s (antes quedaba en pausa 3 minutos y el iPhone la mostraba encendida).
+     Los 3 s cubren pasar del escáner a la foto o leer la etiqueta otra vez sin volver a abrirla. */
   const md = navigator.mediaDevices;
   if (md && md.getUserMedia) {
     const orig = md.getUserMedia.bind(md);
@@ -307,7 +307,7 @@
         for (const t of s.getTracks()) {
           const stop = t.stop.bind(t); let done = false;
           t.stop = () => { stop(); if (done) return; done = true;
-            if (--users <= 0) { users = 0; if (master) master.getTracks().forEach(x => { x.enabled = false; }); clearTimeout(idle); idle = setTimeout(release, 180000); } };
+            if (--users <= 0) { users = 0; if (master) master.getTracks().forEach(x => { x.enabled = false; }); clearTimeout(idle); idle = setTimeout(release, 3000); } };
         }
         return s;
       } catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'NotFoundError')) throw e; release(); return orig(c); }
