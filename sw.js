@@ -1,10 +1,12 @@
 'use strict';
 /* Respaldo iOS: guarda la app entera en el móvil para que funcione sin internet. */
-const VERSION = 'respaldo-ios-1.0.2';
+const VERSION = 'respaldo-ios-1.1.1';
 const FILES = [
   './',
   "app.js",
+  "badge.png",
   "box.png",
+  "calles.js",
   "det.onnx",
   "f1.png",
   "i18n.js",
@@ -12,6 +14,7 @@ const FILES = [
   "icon-192.png",
   "icon-512.png",
   "index.html",
+  "inter.woff2",
   "ios.js",
   "keys.txt",
   "logo.png",
@@ -21,6 +24,7 @@ const FILES = [
   "ort-wasm-simd-threaded.wasm",
   "ort.wasm.min.js",
   "rec.onnx",
+  "tema.js",
   "zxing.js",
   "zxing_reader.wasm",
 ];

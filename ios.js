@@ -3,7 +3,7 @@
    ML Kit no existe en iPhone, así que mlkit y mlbar NO se definen: app.js usa entonces su propio lector
    (PaddleOCR dentro del móvil) para nombre y dirección, y zxing para los códigos. */
 (function () {
-  const IOS_VERSION = '1.0.2';
+  const IOS_VERSION = '1.1.1';
   const sayIt = t => { try { say(t); } catch { } }; /* say() es de app.js */
   window.IOS_VERSION = IOS_VERSION;
   const call = (fn, ...a) => { try { const f = window[fn]; if (typeof f === 'function') f(...a); } catch (e) { console.error(e); } };
@@ -146,6 +146,33 @@
     offer(file, { image: true, title: 'Foto hecha con la marca de agua', button: 'Guardar en Fotos',
       done: (ok, why) => call('photoSaved', ok, why) });
   }
+  /* (como Android 8.7.6) enviar la copia por WhatsApp u otra app: el mismo menú de compartir */
+  function shareCopy(name, content) {
+    offer(jsonFile(name, content), { title: 'Copia lista para enviar', button: 'Enviar', done: (ok, why) => call('shared', ok, why) });
+  }
+
+  /* --- (como Android 8.7.7) coordenadas en la foto: la ubicación solo se escucha con la cámara de la foto abierta.
+     Un punto vale si su error es de 50 m o menos y tiene 15 s o menos al hacer la foto --- */
+  let gWatch = null, gFix = null, gPerm = 'prompt';
+  try { navigator.permissions && navigator.permissions.query({ name: 'geolocation' }).then(st => { gPerm = st.state; st.onchange = () => { gPerm = st.state; }; }).catch(() => { }); } catch { }
+  const gpsOk = () => !!navigator.geolocation && gPerm === 'granted';
+  function gps(on) {
+    if (gWatch !== null) { try { navigator.geolocation.clearWatch(gWatch); } catch { } gWatch = null; }
+    gFix = null;
+    if (!on || !navigator.geolocation) return;
+    gWatch = navigator.geolocation.watchPosition(p => {
+      if (p.coords.accuracy > 50) return;
+      if (!gFix || p.coords.accuracy <= gFix.acc || p.timestamp - gFix.t > 4000) gFix = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: p.timestamp };
+    }, e => { if (e.code === 1) gPerm = 'denied'; }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  }
+  function gpsAsk() {
+    if (!navigator.geolocation) return later('gpsAsked', false);
+    navigator.geolocation.getCurrentPosition(() => { gPerm = 'granted'; call('gpsAsked', true); },
+      e => { if (e.code === 1) { gPerm = 'denied'; call('gpsAsked', false); } else { gPerm = 'granted'; call('gpsAsked', true); } },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  }
+  const gpsNow = () => gFix && Date.now() - gFix.t <= 15000 ? `${gFix.lat.toFixed(5)}, ${gFix.lon.toFixed(5)}` : '';
+
   function saveCopy(name, content, cb) {
     offer(jsonFile(name, content), { title: 'Copia de seguridad lista', button: 'Guardar en iCloud', done: (ok, why) => call(cb, ok, why) });
   }
@@ -232,14 +259,14 @@
 
   /* --- color de la barra de arriba --- */
   function bars(light) {
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = light ? '#f4f5f7' : '#111418';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = light ? '#00665e' : '#012a1b';
   }
 
   window.Android = {
     copy, savePhoto,
     saveDownload: (name, content) => saveCopy(name, content, 'downloaded'),
     save: (name, content) => saveCopy(name, content, 'saved'),
-    auth, listen, bars,
+    auth, listen, bars, bg() { }, shareCopy, gps, gpsOk, gpsAsk, gpsNow,
     ready() { },
     /* sin copia automática en Drive en iPhone */
     autoOff() { }, pickAuto() { later('autoPicked', false, 'no disponible en iPhone'); }, autoWrite() { later('autoDone', false, 'no disponible en iPhone'); }

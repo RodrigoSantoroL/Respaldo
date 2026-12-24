@@ -3,12 +3,15 @@
   var gl = localStorage.getItem('lang') === 'gl';
   window.LANG = gl ? 'gl' : 'es';
   window.LOC = function () { return gl ? 'gl-ES' : 'es-ES'; };
+  var FMT = {};
   window.D = function (d, kind) {
     d = new Date(d);
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     if (!gl) {
       var o = { wd: { weekday: 'long' }, full: { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }, my: { month: 'long', year: 'numeric' }, dm: { day: '2-digit', month: '2-digit' } }[kind];
-      return d.toLocaleDateString('es-ES', o);
+      /* el formateador se crea una vez por tipo y se reutiliza (crearlo en cada fecha era lo lento del Archivo) */
+      var f = FMT[kind] || (FMT[kind] = new Intl.DateTimeFormat('es-ES', o));
+      return f.format(d);
     }
     var WD = ['domingo', 'luns', 'martes', 'mércores', 'xoves', 'venres', 'sábado'];
     var MO = ['xaneiro', 'febreiro', 'marzo', 'abril', 'maio', 'xuño', 'xullo', 'agosto', 'setembro', 'outubro', 'novembro', 'decembro'];
@@ -83,20 +86,26 @@
     "Preparando foto…": "Preparando foto…",
     "Foto guardada ✓": "Foto gardada ✓",
     "Copia guardada ✓": "Copia gardada ✓",
-    'Iniciar pick up': 'Facer pick up', 'Sin paquetes todavía.': 'Sen paquetes aínda.', 'Ocultar la lista ▴': 'Ocultar a lista ▴',
+    "Copia lista para enviar": "Copia lista para enviar", "Enviar": "Enviar", "Archivo con Face ID o PIN": "Arquivo con Face ID ou PIN", "Pide Face ID para ver las entregas.": "Pide Face ID para ver as entregas.",
+    'Modo': 'Modo', 'Oscuro': 'Escuro', 'Copias': 'Copias', 'Referencia': 'Referencia', 'Nombre del grupo': 'Nome do grupo', 'Escanea o escribe': 'Escanea ou escribe',
+    'Calle, número y localidad': 'Rúa, número e localidade', 'Pide la huella para ver las entregas.': 'Pide a pegada para ver as entregas.', 'recogida': 'recollida', 'recogidas': 'recollidas',
+    'Direcciones': 'Enderezos', 'Iniciar pick up': 'Facer pick up', 'Sin paquetes todavía.': 'Sen paquetes aínda.', 'Ocultar la lista ▴': 'Ocultar a lista ▴',
     'Escanea los paquetes que cargas hoy. Se irán quitando al entregarlos en Estándar, Rápida o Pudo. Lo que quede sin entregar se borra a las 23:00.': 'Escanea os paquetes que cargas hoxe. Iranse quitando ao entregalos en Estándar, Rápida ou Pudo. O que quede sen entregar bórrase ás 23:00.',
     'Activar': 'Activar', 'Ajustes': 'Axustes', 'Apariencia': 'Aparencia', 'Archivo': 'Arquivo', 'Cancelar': 'Cancelar',
     'Borrar entregas con más de (días)': 'Borrar entregas con máis de (días)',
-    'Cada día a las 23:00 se guarda aquí el resumen: entregas, primera y última, media por hora (de la primera a la última) y desglose Paack / iMile.':
-      'Cada día ás 23:00 gárdase aquí o resumo: entregas, primeira e última, media por hora (da primeira á última) e desglose Paack / iMile.',
+    'Entregas, primera y última, media por hora (de la primera a la última) y desglose Paack / iMile.':
+      'Entregas, primeira e última, media por hora (da primeira á última) e desglose Paack / iMile.',
     'Copia de seguridad': 'Copia de seguridade', 'Copiar ahora': 'Copiar agora', 'Códigos postales preferidos': 'Códigos postais preferidos',
     'Datos y restauración': 'Datos e restauración', 'Dirección': 'Enderezo', 'Elegir dónde guardar': 'Escoller onde gardar',
     'Escanear recogidas': 'Escanear recollidas', 'Guardar': 'Gardar', 'Guardar cambios': 'Gardar cambios', 'Guardar en Descargas': 'Gardar en Descargas',
     'Leer etiqueta otra vez': 'Ler a etiqueta outra vez', 'Limpiar': 'Limpar', 'No es DNI/NIE': 'Non é DNI/NIE',
     'Nombre de quien recibe': 'Nome de quen recibe', 'Nº de seguimiento': 'Nº de seguimento', 'Otro': 'Outro', 'Recogidas': 'Recollidas',
+    'Coordenadas en las fotos': 'Coordenadas nas fotos', 'Punto GPS en la marca de agua.': 'Punto GPS na marca de auga.',
+    'Enviar por WhatsApp u otra app': 'Enviar por WhatsApp ou outra app',
     'Restaurar una copia': 'Restaurar unha copia', 'Resumen de entregas': 'Resumo de entregas', 'Solo cuando yo pulse': 'Só cando eu prema',
-    'Una vez al día': 'Unha vez ao día', 'Vecino': 'Veciño', 'Ver resumen': 'Ver resumo', 'Semana': 'Semana', 'Día': 'Día',
+    'Una vez al día': 'Unha vez ao día', 'Vecino': 'Veciño', 'Semana': 'Semana', 'Día': 'Día',
     '© 2026 Rodrigo Santoro. Todos los derechos reservados.': '© 2026 Rodrigo Santoro. Todos os dereitos reservados.',
+    'Calles: Catastro, vía OpenAddresses (CC BY 4.0) y OpenStreetMap (ODbL).': 'Rúas: Catastro, vía OpenAddresses (CC BY 4.0) e OpenStreetMap (ODbL).',
     'Buscar nombre, DNI, calle…': 'Buscar nome, DNI, rúa…', 'Cerrar cámara': 'Pechar cámara', 'Detener escaneo': 'Deter escaneo',
     'Escanear más referencias de este paquete': 'Escanear máis referencias deste paquete', 'Frecuencia de la copia': 'Frecuencia da copia',
     'Hacer foto': 'Facer foto', 'Nombre': 'Nome', 'Nombre de quien recibe (si es otro)': 'Nome de quen recibe (se é outro)',
@@ -118,7 +127,8 @@
     ['La foto NO se ha guardado', 'A foto NON se gardou'], ['cancelado', 'cancelado'],
     ['Hay una entrega que no se puede leer.', 'Hai unha entrega que non se pode ler.'],
     ['ERROR: no se han podido abrir los datos.', 'ERRO: non se puideron abrir os datos.'],
-    ['ERROR: no se ha guardado.', 'ERRO: non se gardou.'],
+    ['ERROR: no se ha guardado.', 'ERRO: non se gardou.'], ['ERROR: no se ha borrado.', 'ERRO: non se borrou.'],
+    ['Solo se ven las 50 más recientes. Escribe algo más para afinar.', 'Só se ven as 50 máis recentes. Escribe algo máis para afinar.'],
     ['Falta el nº de seguimiento.', 'Falta o nº de seguimento.'], ['Falta el documento.', 'Falta o documento.'], ['Falta el nombre: tócalo abajo o acerca la etiqueta y repite.', 'Falta o nome: tócao abaixo ou achega a etiqueta e repite.'],
     ['Falta el nombre.', 'Falta o nome.'],
     ['DNI incompleto. Si es otro documento, pulsa "No es DNI/NIE".', 'DNI incompleto. Se é outro documento, preme "Non é DNI/NIE".'],
@@ -133,6 +143,7 @@
     [' entregas guardadas. Última copia: ', ' entregas gardadas. Última copia: '], [' entregas guardadas', ' entregas gardadas'],
     ['Entrada rápida', 'Entrada rápida'], ['(letra calculada)', '(letra calculada)'],
     ['La copia en Drive ha FALLADO (', 'A copia en Drive FALLOU ('], ['La copia automática ha fallado (', 'A copia automática fallou ('],
+    ['Copia preparada para enviar. Comprueba que ha llegado.', 'Copia preparada para enviar. Comproba que chegou.'], ['La copia NO se ha podido enviar (', 'A copia NON se puido enviar ('],
     ['La copia en Descargas NO se ha guardado (', 'A copia en Descargas NON se gardou ('], ['La copia NO se ha guardado (', 'A copia NON se gardou ('],
     ['La foto NO se ha guardado (', 'A foto NON se gardou ('], ['error desconocido', 'erro descoñecido'], ['sin motivo', 'sen motivo'],
     ['No se ha activado (', 'Non se activou ('], ['). Prueba a elegir Drive otra vez.', '). Proba a escoller Drive outra vez.'],
@@ -142,19 +153,20 @@
     ['⚠ Ya guardado el ', '⚠ Xa gardado o '],
     ['No se pudo usar el escáner. Revisa el permiso de cámara.', 'Non se puido usar o escáner. Revisa o permiso da cámara.'],
     ['Este móvil no deja encender el flash.', 'Este móbil non deixa acender o flash.'],
-    ['Leyendo etiqueta…', 'Lendo a etiqueta…'], ['Buscando en toda la etiqueta…', 'Buscando en toda a etiqueta…'], ['Confirmando datos…', 'Confirmando datos…'],
+    ['Leyendo etiqueta…', 'Lendo a etiqueta…'], ['Buscando en toda la etiqueta…', 'Buscando en toda a etiqueta…'], ['Confirmando datos…', 'Confirmando datos…'], ['Repasando letras gastadas…', 'Repasando letras gastadas…'],
     ['No se ha leído la dirección. Acerca la etiqueta y repite.', 'Non se leu o enderezo. Achega a etiqueta e repite.'],
     ['Etiqueta leída: compruébala.', 'Etiqueta lida: compróbaa.'], ['No se pudo leer la dirección.', 'Non se puido ler o enderezo.'],
     ['Encuadra la etiqueta y vuelve a pulsar el botón.', 'Enmarca a etiqueta e volve premer o botón.'],
     ['No se pudo abrir la cámara. Revisa el permiso.', 'Non se puido abrir a cámara. Revisa o permiso.'], ['No se pudo abrir la cámara.', 'Non se puido abrir a cámara.'],
-    ['Guardando foto…', 'Gardando foto…'], ['Foto guardada en la galería ✓', 'Foto gardada na galería ✓'],
+    ['Guardando foto…', 'Gardando foto…'], ['Foto guardada en la galería ✓', 'Foto gardada na galería ✓'], ['Foto guardada, pero sin coordenadas ✓', 'Foto gardada, pero sen coordenadas ✓'],
+    ['Sin coordenadas: falta el permiso de ubicación precisa en los ajustes del móvil.', 'Sen coordenadas: falta o permiso de localización precisa nos axustes do móbil.'],
     ['Todavía no hay entregas que copiar.', 'Aínda non hai entregas que copiar.'],
     ['Copia guardada en Descargas/Respaldo ✓', 'Copia gardada en Descargas/Respaldo ✓'], ['Copia guardada ✓', 'Copia gardada ✓'], ['Copia automática escrita ✓', 'Copia automática escrita ✓'],
     ['No se pudo leer la copia (¿es de esta app?).', 'Non se puido ler a copia (é desta app?).'],
     ['Códigos postales guardados.', 'Códigos postais gardados.'], ['Lista de calles guardada.', 'Lista de rúas gardada.'],
     ['Se borrará lo anterior a ', 'Borrarase o anterior a '], [' días. ¿Seguir?', ' días. Seguir?'],
     ['Calles o lugares que falten, uno por línea', 'Rúas ou lugares que falten, un por liña'], ['(ya hay ', '(xa hai '],
-    ['En curso: se cierra a las 23:00', 'En curso: péchase ás 23:00'], [' días trabajados · ', ' días traballados · '], ['Semana del ', 'Semana do '],
+    [' días trabajados · ', ' días traballados · '], ['Semana del ', 'Semana do '],
     ['Escanea alguna referencia antes de finalizar.', 'Escanea algunha referencia antes de finalizar.'],
     ['Pudo entregas guardado en Archivo ✓', 'Pudo entregas gardado en Arquivo ✓'], ['Pudo recogidas guardado en Archivo ✓', 'Pudo recollidas gardado en Arquivo ✓'],
     ['Toca para ver las referencias ▾', 'Toca para ver as referencias ▾'], ['¿Borrar este grupo Pudo?', 'Borrar este grupo Pudo?'],
@@ -165,10 +177,18 @@
     ['Llevas ', 'Levas '], [' días sin copia de seguridad.', ' días sen copia de seguridade.'],
     ['entrega se borrará', 'entrega borrarase'], ['entregas se borrarán', 'entregas borraranse'], [' en menos de 7 días (límite: ', ' en menos de 7 días (límite: '], [' días). Súbelo en Ajustes.', ' días). Súbeo en Axustes.'],
     ['Escanea las entregas', 'Escanea as entregas'],
+    ['Lee solo la dirección de cada etiqueta (sin nombres ni códigos) para llevarla a Spoke. Pasa las etiquetas por la cámara: pita al añadir cada una. Toca una dirección para corregirla. La nota de cada una va a las notas de la parada.', 'Le só o enderezo de cada etiqueta (sen nomes nin códigos) para levalo a Spoke. Pasa as etiquetas pola cámara: pita ao engadir cada unha. Toca un enderezo para corrixilo. A nota de cada un vai ás notas da parada.'], ['Nota (tipo de paquete)', 'Nota (tipo de paquete)'], ['Añadir nota', 'Engadir nota'], ['Códigos postales de otras zonas, uno por línea con su localidad (ej. 36500 Lalín). Mejoran la corrección de direcciones; sus calles van en la lista de arriba', 'Códigos postais doutras zonas, un por liña coa súa localidade (ex. 36500 Lalín). Melloran a corrección de enderezos; as súas rúas van na lista de arriba'], ['Otras zonas guardadas: ', 'Outras zonas gardadas: '], [' códigos postales.', ' códigos postais.'], ['Pasa las etiquetas por la cámara: pita al añadir cada dirección.', 'Pasa as etiquetas pola cámara: pita ao engadir cada enderezo.'], ['CSV guardado ✓', 'CSV gardado ✓'], ['¿Borrar la lista de ', 'Borrar a lista de '], ['CSV guardado y lista borrada ✓', 'CSV gardado e lista borrada ✓'],
+    ['Leer direcciones', 'Ler enderezos'], ['Finalizar y exportar a Spoke', 'Finalizar e exportar a Spoke'], ['Leer esta etiqueta', 'Ler esta etiqueta'],
+    ['Sin direcciones todavía.', 'Sen enderezos aínda.'], [' · Leyendo…', ' · Lendo…'],
+    ['Encuadra la etiqueta y toca la imagen para leer la dirección.', 'Encadra a etiqueta e toca a imaxe para ler o enderezo.'],
+    ['No se ha leído la dirección. Acerca la etiqueta y vuelve a tocar.', 'Non se leu o enderezo. Achega a etiqueta e volve tocar.'],
+    ['Esa dirección ya está en la lista.', 'Ese enderezo xa está na lista.'], ['Dirección añadida ✓', 'Enderezo engadido ✓'],
+    ['Lee alguna dirección antes de finalizar.', 'Le algún enderezo antes de finalizar.'],
+    ['CSV para Spoke guardado en Descargas/Respaldo ✓', 'CSV para Spoke gardado en Descargas/Respaldo ✓'], ['El CSV NO se ha guardado', 'O CSV NON se gardou'],
     ['Ver la lista (', 'Ver a lista ('], ['Hora estimada de fin del pick up', 'Hora estimada de fin do pick up'], ['No hay ningún pick up que borrar.', 'Non hai ningún pick up que borrar.'], ['¿Borrar todo el pick up de hoy? No se puede deshacer.', 'Borrar todo o pick up de hoxe? Non se pode desfacer.'], ['Pick up borrado.', 'Pick up borrado.'], ['Borrar todo el pick up', 'Borrar todo o pick up'], ['Pick up hecho: ', 'Pick up feito: '], ['Escanea algún paquete antes de finalizar.', 'Escanea algún paquete antes de finalizar.'], ['PickUp: entregados de los cargados hoy', 'PickUp: entregados dos cargados hoxe']
   ];
   PH.sort(function (a, b) { return b[0].length - a[0].length; });
-  var RE = [[/(\d+) recogidas\b/g, '$1 recollidas'], [/(\d+) recogida\b/g, '$1 recollida']];
+  var RE = [[/(\d+) direcciones\b/g, '$1 enderezos'], [/(\d+) dirección(?![\p{L}])/gu, '$1 enderezo'], [/(\d+) recogidas\b/g, '$1 recollidas'], [/(\d+) recogida\b/g, '$1 recollida']];
 
   function tr(s) {
     if (!s) return s;

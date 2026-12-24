@@ -1,14 +1,14 @@
 {
   "name": "Respaldo",
   "short_name": "Respaldo",
-  "description": "Respaldo de entregas (iPhone) · versión 1.0.2",
+  "description": "Respaldo de entregas (iPhone) · versión 1.1.1",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#111418",
-  "theme_color": "#111418",
+  "background_color": "#012a1b",
+  "theme_color": "#012a1b",
   "lang": "es",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

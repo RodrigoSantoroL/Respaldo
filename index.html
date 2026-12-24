@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111418">
+<meta name="theme-color" content="#012a1b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; manifest-src 'self'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -10,6 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<script src="tema.js"></script>
 
 <title>Respaldo</title>
 <style>
@@ -151,35 +153,282 @@ nav [data-tab]{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden}nav [da
 #van{min-width:0;padding:4px 8px 6px;gap:4px;border-radius:10px;bottom:calc(76px + var(--sab,env(safe-area-inset-bottom)))}#van .vbox{font-size:14px}#van .vbar{height:5px;border-radius:3px}#van .vbar i{border-radius:3px}#eta{width:50px;height:55px;bottom:calc(76px + var(--sab,env(safe-area-inset-bottom)))}#eta b{font-size:11.5px;letter-spacing:-.4px}#van.q,#eta.q{bottom:calc(12px + var(--sab,env(safe-area-inset-bottom)))}
 /* pantalla completa: el fondo de la app llega hasta los bordes; los lados respetan la cámara frontal en horizontal */
 html{background:var(--bg)}body{padding-left:max(12px,var(--sal,0px));padding-right:max(12px,var(--sar,0px))}
+#van{pointer-events:none;-webkit-tap-highlight-color:transparent}
+/* avisos de abajo: fondo amarillo fluorescente tipo marcador y letra negra (modo claro y oscuro) */
+#msg{background:#fff200;color:#000;border-color:#e0d000;font-weight:600}
+/* === 8.5.1: diseño al estilo FastPick. Colores de Respaldo; lima solo en los escáneres y en Guardar === */
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:block;size-adjust:95%}
+:root{--well:#12161b;--hair:#39414b99;--lime:#d4ff12;--ink:#03291c;--tint:#5fd38d26}
+:root.light{--well:#eceef1;--hair:#e3e6ea;--tint:#146c3824}
+body{font-family:Inter,system-ui,sans-serif;letter-spacing:-.1px}
+/* pestañas: una sola píldora roja; la activa en blanco con destello, y debajo la barra roja con reflejo de siempre */
+nav{margin:0 -12px 4px;padding:calc(6px + var(--sat,env(safe-area-inset-top))) 12px 9px;gap:0;border:0}
+nav::before{content:"";position:absolute;left:12px;right:12px;top:calc(6px + var(--sat,env(safe-area-inset-top)));bottom:9px;border-radius:999px;background:#e90202}
+nav [data-tab],nav [data-tab].on,nav [data-tab=pudo],nav [data-tab=pickup],nav [data-tab=cfg]{position:relative;flex:1 1 0;margin:4px 0;padding:6px 0 5px;gap:2px;border:0;border-radius:999px;background:none;font-size:11px;font-weight:600;letter-spacing:-.1px}
+nav [data-tab]:first-child{margin-left:4px}nav [data-tab=cfg]{margin-right:4px}
+nav [data-tab].on{background:#fff;color:#e90202;font-weight:700;box-shadow:0 0 6px #ffffffb3,0 0 16px #ffffff80}
+nav svg{width:21px;height:21px}nav i.f1{width:44px;height:21px}#ind{bottom:1px}
+/* tarjetas y campos */
+.card{border:0;border-radius:26px;padding:14px 18px;margin:9px 0;gap:10px}
+.item,#alert{border:0;border-radius:26px;background:var(--box)}#alert{padding:12px 16px}#alert .at{font-size:13.5px}
+:root.light .card,:root.light .item,:root.light .group,:root.light #q{box-shadow:0 1px 2px #14181d0f,0 6px 18px #14181d0a}
+input,select,textarea{border-radius:16px}
+.f{display:block;margin:0;padding:0 0 8px;border-bottom:1.5px solid var(--hair)}.f:focus-within{border-color:#e90202}
+.f>span{display:block;margin-bottom:2px;font-size:12.5px;font-weight:500;color:var(--soft)}
+.card .f input,.card .f textarea{display:block;padding:0;border:0;border-radius:0;background:none;outline:0;font-size:17px;line-height:1.35}
+.f ::placeholder{color:var(--soft);opacity:.6;font-weight:400;letter-spacing:0}
+.card .f #addressee,.card .f #fname{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.idline{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.idline .f{flex:1 1 150px;min-width:0}
+.card .f #dni,.card .f #fdni{font-size:23px;font-weight:600;letter-spacing:1.5px}
+#idbox .idline .f,#quick .idline .f{border-color:transparent}#idbox .idline .f:focus-within,#quick .idline .f:focus-within{border-color:#e90202}
+#letter,#fletter{flex:none;padding:8px 14px;border-radius:999px;background:var(--tint);font-size:17px}
+#who{gap:0;margin:0;padding:4px;border-radius:999px;background:var(--well)}
+#who button{min-height:38px;padding:0;border:0;border-radius:999px;background:none;color:var(--soft);font-size:14.5px;font-weight:650}#who button.on{background:#2563c9;color:#fff}
+.card #name{padding:11px 16px;border:0;border-radius:999px;background:var(--well)}
+#new .card{margin:7px 0;padding:11px 18px;gap:8px}#idbox .row{gap:12px}
+/* botones */
+.row{gap:10px}
+.minor,.minor.on{min-height:38px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--fg);font-size:14px;font-weight:600}
+.minor.on{background:#2563c9;border-color:#2563c9;color:#fff}#names2 button,#extras button,#codes button{border-radius:999px;background:none}#codes button.on{background:#2563c9}
+#shotrow{gap:10px}#plus,#plus.on{min-height:38px;padding:0 14px;border-radius:999px;font-size:14px}#plus svg{width:17px;height:17px}
+.ok,#quick .ok,.pscan,#save,#bar #save,#clear,#fsave,#fclear,.pend,.pclear,#kend{min-height:52px;padding:0 14px;border-radius:999px;font-size:17px;font-weight:700;letter-spacing:-.2px}
+#kend,.pend,#down,#esave{border:2px solid #3f9d60}#clear,#fclear,.pclear,#kclear{border:2px solid #ff4a4a}#ecancel,#export,#share,#autoOn,#autoNow{min-height:46px;border-radius:999px}#ecancel{min-height:52px}
+#scan,#quick #fscan,.pg .pscan,#kscan{min-height:60px;gap:13px;border:0;font-size:18.5px;background:var(--lime);color:var(--ink);border-radius:999px;box-shadow:0 0 0 5px #d4ff1238,0 10px 24px #d4ff121f}
+:root.light #scan,:root.light #fscan,:root.light .pg .pscan,:root.light #kscan{box-shadow:0 0 0 5px #d4ff1270,0 10px 22px #14181d1f}
+#scan svg,#fscan svg,.pg .pscan svg,#kscan svg{width:40px;height:40px;padding:8.5px;border-radius:50%;background:var(--ink);color:var(--lime)}
+#save,#bar #save,#fsave,#quick #fsave{border:0;background:var(--lime);color:var(--ink)}
+#fsave::after{width:56px;height:36px}
+.photo{width:60px;height:60px;border:0;border-radius:50%}
+#new>.row{margin:9px 5px 14px;gap:16px}
+#quick>.card>.pscan,.pg>.pscan,#pickup .card>.pscan{width:auto;margin:3px 0 5px}
+#quick>.row{margin:7px 0;gap:9px}#quick>.row .photo{width:52px;height:52px}#quick>.row #fclear{width:33%}
+#krow{gap:12px;margin:0}#kclear{width:54px;height:52px;border-radius:999px}
+#bar{gap:10px;padding:8px 12px calc(10px + var(--sab,env(safe-area-inset-bottom)))}#new{padding-bottom:128px}
+#msg,body.kb #msg{bottom:calc(80px + var(--sab,env(safe-area-inset-bottom)));border-radius:18px;padding:12px 16px}
+#today{margin:8px 10px 0;font-size:13.5px;font-weight:600;line-height:1.35;text-wrap:balance}
+#cam,.pcam{border-radius:24px}
+/* contadores: el estilo nuevo al tamaño de antes */
+#van{padding:5px 13px 7px;border:1.5px solid #39414b;border-radius:16px}:root.light #van{border-color:#e90202}
+#van,#eta{bottom:calc(78px + var(--sab,env(safe-area-inset-bottom)))}#van .vbox,#eta b{font-family:inherit}
+/* cifras grandes y listas */
+.cnt{display:flex;align-items:baseline;gap:8px;margin:2px 2px 0;font-size:20px;font-weight:700;letter-spacing:-.5px}
+.cnt b{font-size:30px;font-weight:800;letter-spacing:-1px;color:#e90202;font-variant-numeric:tabular-nums}
+.pg[data-k=r] .cnt b{color:#4a9bff}:root.light .pg[data-k=r] .cnt b{color:#1565c0}
+.none{display:flex;align-items:center;gap:14px;margin:0;padding:14px 18px;border:1.5px dashed var(--line);border-radius:22px;color:var(--soft);font-size:15px;font-weight:500;letter-spacing:0}
+.none::before{content:"";flex:none;width:28px;height:28px;background:#4a9bff;-webkit-mask:url(box.png) center/contain no-repeat;mask:url(box.png) center/contain no-repeat}
+.pg[data-k=e] .none::before{background:#e90202}
+.pg>h2,.pg[data-k=r]>h2,.pk>h2{margin:0;padding:0;border:0;font-size:13.5px;font-weight:700;letter-spacing:2.2px;color:#e90202}.pg[data-k=r]>h2,.pk>h2{color:#4a9bff}
+:root.light .pg[data-k=r]>h2,:root.light .pk>h2{color:#1565c0}
+.pg .row{margin:0}.pclear{width:36%}
+.plist{margin:0}.plist:empty{display:none}.plist .pc{min-height:46px;margin:0;padding:0;border:0;border-bottom:1px solid var(--hair);border-radius:0;font-size:15.5px}.plist .pc:last-child{border-bottom:0}
+.plist .pc button{width:44px;height:44px;margin-right:-10px;padding:0}
+.prog{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:9px 14px}
+.prog .n{font-size:38px;font-weight:800;line-height:.95;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}.prog .n b{color:var(--good)}
+.prog .t{text-align:right;font-size:14px;font-weight:600;color:var(--soft)}.prog .t b{display:block;font-size:18px;color:var(--fg)}
+.prog .b{grid-column:1/-1;height:9px;border-radius:5px;background:var(--line);overflow:hidden}.prog .b i{display:block;height:100%;border-radius:5px;background:#5fd38d}:root.light .prog .b i{background:#157f3b}
+/* archivo */
+#search{margin:4px 0 12px}#q{min-height:50px;padding-left:50px;border:1.5px solid var(--line);border-radius:999px;background:var(--box);font-size:16px}#search svg{left:18px}#mic{right:8px}#mic svg{left:auto}
+.day{margin:8px 0 0;padding:10px 4px 6px;border:0;background:none;font-size:16.5px;font-weight:700}
+.item{margin:9px 0;padding:15px 18px}.info .who{font-size:19px;letter-spacing:-.4px}.info .meta{font-size:13.5px}
+.idrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding-top:11px;border-top:1px solid var(--hair)}
+.idrow .doc{min-width:0;color:var(--good);font-size:20px;font-weight:700;letter-spacing:1px}.idrow .doc small{margin:0;font-size:12.5px;font-weight:500;letter-spacing:0}
+.idrow button.good{flex:none;width:auto;min-height:44px;padding:0 18px;border:2px solid #3f9d60;border-radius:999px;font-size:15px;font-weight:700}
+.item small{margin:10px 0 0}.item .actions{margin:10px 0 0;gap:8px}.item .actions button{border-radius:999px;min-height:44px}
+/* ajustes */
+#cfg .summary{margin:6px 6px 0;font-size:13.5px}
+.st{margin:16px 6px 7px;font-size:13.5px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:#e90202}
+.group{border-radius:26px;background:var(--box)}.group>*{position:relative;margin:0;padding:0 18px;border-radius:0;background:none;box-shadow:none!important}
+.group>*+*::before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:var(--hair)}
+#cfg .ic{width:26px;height:26px;border-radius:0;background:none;color:#e90202}#cfg .ic svg{width:25px;height:25px}
+#cfg summary{min-height:58px;padding:0;gap:14px;font-size:16px;font-weight:700;letter-spacing:-.2px}
+.group>details[open]{padding-bottom:16px}.group>details>button,.group>details>.row{margin-top:10px}
+.opt{padding-top:13px!important;padding-bottom:15px!important}.opt .h{display:flex;align-items:center;gap:14px;font-size:16px;font-weight:700;letter-spacing:-.2px}
+.opt .h>div{flex:1}.opt .h small{display:block;margin-top:2px;font-size:13.5px;font-weight:450;line-height:1.35;letter-spacing:0;color:var(--soft)}
+.sg{display:flex;margin-top:11px;padding:4px;border-radius:999px;background:var(--well)}
+.sg button{min-height:42px;padding:0;border:0;border-radius:999px;background:none;color:var(--soft);font-size:15px;font-weight:650}.sg button.on{background:#e90202;color:#fff}
+#cfg #sumSeg{gap:0;padding:4px;border-radius:999px;background:var(--well)}#cfg #sumSeg button{min-height:40px;border:0;border-radius:999px;background:none;color:var(--soft)}#cfg #sumSeg button.on{background:#e90202;color:#fff}.sum{border-radius:20px;padding:14px}
+.tg{position:relative;flex:none;width:54px;height:32px;padding:0;border:1.5px solid var(--line);border-radius:999px;background:var(--well)}
+.tg::after{content:"";position:absolute;left:3px;top:2.5px;width:24px;height:24px;border-radius:50%;background:var(--soft);transition:transform .18s ease}
+.tg[aria-checked=true]{background:#e90202;border-color:#e90202}.tg[aria-checked=true]::after{background:#fff;transform:translateX(21px)}.tg:disabled{opacity:.45}
+#editor h3{margin:calc(8px + var(--sat,env(safe-area-inset-top))) 0 6px;font-size:22px;letter-spacing:-.5px}#editor .row{margin-top:14px}
+.card{background:var(--box)}.card .f input,.card .f textarea{color:var(--fg)}
+nav button:first-child[data-tab]{margin-left:4px}nav button[data-tab=cfg],nav button[data-tab=cfg].on{margin-right:4px}
+#idbox .idline{margin-top:2px;padding-top:8px;border-top:1px solid var(--hair)}#idbox .idline .f,#quick .idline .f{padding-bottom:2px}
+.group>.card{background:none}.f ::placeholder{text-transform:none}.card .f #dni::placeholder,.card .f #fdni::placeholder{font-size:19px;letter-spacing:0}
+#letter.bad,#fletter.bad{color:var(--warn);background:var(--well)}
+nav [data-tab].on{box-shadow:0 0 4px #ffffff99,0 0 10px #ffffff66}
+#unl{width:auto;white-space:nowrap;border-radius:999px}#editor .row button{font-size:15.5px;padding:0 10px}
+/* 8.5.2: cada campo dentro de su cerco y las tarjetas del Archivo con borde; sin el total grande en Archivo */
+.card .f,#idbox .idline .f,#quick .idline .f{border:1.5px solid var(--line);border-radius:14px;padding:7px 14px 8px;background:var(--well)}
+.card .f:focus-within,#idbox .idline .f:focus-within,#quick .idline .f:focus-within{border-color:#e90202}
+:root.light .card .f{border-color:#c9ced5}
+.item{border:1.5px solid var(--line)}:root.light .item{border-color:#c9ced5}
+#total{display:none}
+#idbox #name{border:1.5px solid var(--line);border-radius:14px;background:var(--well)}:root.light #idbox #name{border-color:#c9ced5}
+/* === 8.5.3: mismo diseño, con los tamaños de la 8.5.0 (medidos elemento a elemento) === */
+nav{margin-bottom:4px;padding:calc(5px + var(--sat,env(safe-area-inset-top))) 12px 8px}nav::before{top:calc(5px + var(--sat,env(safe-area-inset-top)));bottom:8px}
+nav [data-tab],nav [data-tab].on{flex:1 1 0;margin:3px 0;padding:5px 0 4px;font-size:12px;letter-spacing:-.2px;gap:1px}
+nav [data-tab=pudo],nav [data-tab=pickup],nav [data-tab=cfg],nav [data-tab=pudo].on,nav [data-tab=pickup].on,nav [data-tab=cfg].on{flex:.8 1 0;margin:3px 0;padding:5px 0 4px;font-size:11.5px;gap:1px}
+nav button:first-child[data-tab]{margin-left:3px}nav button[data-tab=cfg],nav button[data-tab=cfg].on{margin-right:3px}
+nav svg{width:19px;height:19px}nav i.f1{width:42px;height:19px}
+.card,#new .card{margin:7px 0;padding:9px;gap:6px;border-radius:22px}.row,#shotrow,#bar,#quick>.row,#krow,#idbox .row{gap:8px}#alert{padding:8px 10px;border-radius:18px}#alert .at{font-size:13px}
+/* campos: una línea, con su nombre dentro como antes */
+.f>span{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.f{position:relative}
+.card .f,#idbox .idline .f,#quick .idline .f{padding:10px 12px}
+.card .f input,.card .f textarea{font-size:15px;line-height:19px}.card .f #addressee,.card .f #fname{font-size:16px;line-height:20px;font-weight:600;letter-spacing:0}
+.card .f #dni,.card .f #fdni{font-size:19px;line-height:23px;letter-spacing:2px}.card .f #dni::placeholder,.card .f #fdni::placeholder{font-size:19px}
+.f ::placeholder{opacity:.8}.card #name{padding:10px 12px;font-size:15px;line-height:19px}
+#idbox .idline{margin:0;padding:0;border:0;gap:6px 8px}#letter,#fletter{padding:4px 12px;font-size:18px;line-height:24px}
+#who{padding:3px}#who button{min-height:31px;font-size:15px}
+.minor,.minor.on,#new .minor{min-height:32px;padding:5px 9px;font-size:13px}#plus,#plus.on{min-height:32px;padding:0 12px;font-size:13px}#plus svg{width:20px;height:20px}#extras .minor{min-height:0;padding:5px 10px}
+/* botones */
+.ok,#quick .ok,.pscan,#save,#bar #save,#fsave,.pend{min-height:44px;padding:0 10px;font-size:17px}#clear,#fclear,.pclear{min-height:44px;padding:0 8px;font-size:15px}
+#scan,#quick #fscan,.pg .pscan{min-height:44px;padding:0 10px;gap:10px;font-size:17px;box-shadow:0 0 0 3px #d4ff1238,0 6px 16px #d4ff121a}#scan{min-height:46px}#kscan{min-height:56px;padding:0 10px;gap:10px;font-size:18px;box-shadow:0 0 0 3px #d4ff1238,0 6px 16px #d4ff121a}
+:root.light #scan,:root.light #fscan,:root.light .pg .pscan,:root.light #kscan{box-shadow:0 0 0 3px #d4ff1270,0 6px 14px #14181d1a}
+#scan svg,#fscan svg,.pg .pscan svg{width:32px;height:32px;padding:6px}#scan svg{padding:5px}#kscan svg{width:38px;height:38px;padding:7px}
+#quick>.card>.pscan,.pg>.pscan,#pickup .card>.pscan{margin:0;width:100%}#new>.row{gap:8px;margin:6px 0}
+.photo,#quick>.row .photo{width:64px;height:auto;min-height:44px;border-radius:999px}#quick>.row{margin:6px 0;gap:8px}#quick>.row #fclear{width:32%}
+#fsave::after{width:46px;height:30px}.pclear{width:32%}#kend{min-height:56px;font-size:18px}#kclear{width:64px;height:auto;min-height:56px}
+#bar{padding:8px 12px calc(8px + var(--sab,env(safe-area-inset-bottom)))}#new{padding-bottom:56px}#msg,body.kb #msg{bottom:calc(68px + var(--sab,env(safe-area-inset-bottom)));padding:9px 12px}
+#today{margin:12px 0 4px;font-size:15px;font-weight:700}
+#van{padding:4px 8px 6px;border-width:1px;border-radius:12px}#van,#eta{bottom:calc(76px + var(--sab,env(safe-area-inset-bottom)))}#van.q,#eta.q{bottom:calc(12px + var(--sab,env(safe-area-inset-bottom)))}
+#ecancel,#export,#share,#autoOn,#autoNow{min-height:41px}#ecancel{min-height:44px}
+/* pudo y pickup */
+.cnt{margin:0;gap:5px;font-size:15px;line-height:19px;letter-spacing:0}.cnt b{font-size:15px;letter-spacing:0}
+.none{gap:8px;padding:0;border:0;border-radius:0;font-size:15px;line-height:19px}.none::before{width:19px;height:19px}
+.pg>h2,.pg[data-k=r]>h2{font-size:11px;letter-spacing:2px}.pk>h2{font-size:23px;font-weight:800;line-height:28px;letter-spacing:1.5px}
+.plist{margin:2px 6px}.plist .pc{min-height:50px;font-size:15px}
+.prog{align-items:baseline;gap:5px 10px}.prog .n{font-size:17px;line-height:19px;letter-spacing:0}.prog .t,.prog .t b{display:inline;font-size:15px}.prog .t b{margin-right:4px}.prog .b{height:5px}
+/* archivo */
+#search{margin:4px 0}#q{min-height:41px;padding:9px 50px 9px 44px;font-size:15px}#search svg{left:14px}#mic{right:6px}#mic svg{left:auto}
+.day{margin:10px 0 0;padding:10px 6px;font-size:15px}.item{margin:8px 0;padding:10px 12px;border-radius:22px}
+.info .who{font-size:17px;letter-spacing:-.2px}.info .meta{font-size:13px}.idrow{margin-top:8px;padding-top:8px}.idrow .doc{font-size:17px}.idrow .doc small{font-size:12px}
+.idrow button.good{min-height:42px;padding:0 16px;font-size:14px}.item small{margin:6px 0 2px}.item .actions{margin:6px 0 0;gap:6px}.item .actions button{min-height:42px}
+/* ajustes */
+#cfg .summary{margin:4px 2px;font-size:14px}.st{margin:12px 6px 5px;font-size:12px;letter-spacing:2px}.group{border-radius:22px}.group>*{padding:0 12px}.group>*+*::before{left:12px;right:12px}
+#cfg summary{min-height:54px;gap:9px;font-size:15px}#cfg .ic{width:30px;height:30px}#cfg .ic svg{width:20px;height:20px}
+.opt{padding-top:9px!important;padding-bottom:10px!important}.opt .h{gap:9px;font-size:15px}.opt .h small{font-size:13px}
+.sg,#cfg #sumSeg{margin-top:6px;padding:3px}.sg button,#cfg #sumSeg button{min-height:35px;padding:0;font-size:15px}.tg{width:48px;height:28px}.tg::after{width:20px;height:20px}.tg[aria-checked=true]::after{transform:translateX(19px)}
+.group>details[open]{padding-bottom:10px}.group>details>button,.group>details>.row{margin-top:8px}
+#editor h3{font-size:18px}#editor .row button{font-size:15px}
+/* 8.5.4: las tarjetas del Archivo que no se ven no se maquetan hasta acercarse (abrir un día con muchas entregas va más ligero) */
+#list .item,#results .item{content-visibility:auto;contain-intrinsic-size:auto 150px}
+/* ===== 8.5.4: colores de FastPick (formas, tamaños y posiciones como en la 8.5.3) =====
+   oscuro: verde muy oscuro; claro: verde azulado. En los dos, letra blanca, lima para lo principal y verde para confirmar */
+:root{--bg:#012a1b;--fg:#fff;--box:#064a31;--well:#01331f;--line:#1d6447;--hair:#1d644799;--soft:#aac1b9;--warn:#ffd166;--good:#d3fb10;--lime:#d3fb10;--ink:#012a1b;--tint:#d3fb1022;--grn:#0f8a55;--grnb:#3aa346;--mint:#7fe3b4;--bad:#ff9d8f;color-scheme:dark}
+:root.light{--bg:#00665e;--fg:#fff;--box:#0b7d72;--well:#00564f;--line:#37948b;--hair:#37948b99;--soft:#c3dbd8;--warn:#ffe07a;--good:#d3fb10;--tint:#d3fb1022;--mint:#9df0cc;--bad:#ffb0a4;color-scheme:dark}
+html,body{background:var(--bg)}
+:root.light .card,:root.light .item,:root.light .group,:root.light #q{box-shadow:none}
+:root.light #scan,:root.light #fscan,:root.light .pg .pscan,:root.light #kscan{box-shadow:0 0 0 3px #d3fb1238,0 6px 16px #d3fb101a}
+.card .f,#idbox .idline .f,#quick .idline .f,:root.light .card .f,#idbox #name,:root.light #idbox #name{border-color:var(--line);background:var(--well)}
+.item,:root.light .item{border-color:var(--line)}
+.card .f:focus-within,#idbox .idline .f:focus-within,#quick .idline .f:focus-within,.f:focus-within{border-color:var(--lime)}
+.f ::placeholder{color:var(--soft)}
+/* barra de pestañas */
+nav::before{background:var(--well);box-shadow:inset 0 0 0 1.5px var(--line)}
+[data-tab],[data-tab].on{background:transparent;border-color:transparent;color:var(--fg)}
+nav [data-tab].on{background:var(--lime);color:var(--ink);box-shadow:0 0 6px #d3fb1066,0 0 14px #d3fb1033}
+#ind{background:var(--lime);box-shadow:0 -3px 7px #d3fb10aa}
+/* botones */
+.item button.good,.idrow button.good{background:var(--grn);border-color:var(--grnb);color:#fff}
+#kend,.pend,#down,#esave{background:var(--grn);border:2px solid var(--grnb);color:#fff}
+#clear,#fclear,.pclear,#kclear,.item button.danger{background:var(--box);border:2px solid var(--line);color:var(--fg)}
+#clear svg,#fclear svg,.pclear svg,#kclear svg,.item button.danger svg{color:var(--lime)}
+.photo{background:var(--grn);border:2px solid var(--grnb);color:var(--lime)}
+.blue{background:var(--grn);border-color:var(--grnb);color:#fff}
+.orange{background:var(--grn);border-color:var(--grnb);color:#fff}
+.on,#who button.on,.minor.on,#codes button.on{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+#plus{background:var(--box);border-color:var(--line);color:var(--fg)}#plus svg{color:var(--lime)}
+#plus.on{background:var(--lime);border-color:var(--lime);color:var(--ink)}#plus.on svg{color:var(--ink)}
+#mic{color:var(--lime)}#mic.on{background:var(--lime);color:var(--ink)}
+.stopcam{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+#shooter #pshot{border-color:var(--lime)}
+#unl{background:var(--lime);color:var(--ink)}
+.plist .pc button{color:var(--soft)}
+.sg button.on,#cfg #sumSeg button.on{background:var(--lime);color:var(--ink)}
+.tg{background:var(--well);border-color:var(--line)}
+.tg::after{background:#b3c2bc}
+.tg[aria-checked=true]{background:var(--lime);border-color:var(--lime)}
+.tg[aria-checked=true]::after{background:var(--ink)}
+/* títulos, iconos y cifras */
+.st,#cfg .ic{color:var(--lime)}
+.ic{background:var(--lime);color:var(--ink)}#cfg .ic{background:none}
+.pg>h2,.pg[data-k=r]>h2,.pk>h2{color:var(--lime);border-color:var(--lime)}
+.pg[data-k=r]>h2,.pk>h2,:root.light .pg[data-k=r]>h2,:root.light .pk>h2{color:var(--mint);border-color:var(--mint)}
+.cnt b{color:var(--lime)}
+.pg[data-k=r] .cnt b,:root.light .pg[data-k=r] .cnt b{color:var(--mint)}
+.none::before{background:var(--mint)}.pg[data-k=e] .none::before{background:var(--lime)}
+.prov,:root.light .prov{color:var(--mint)}
+.sum .big{color:var(--lime)}
+.prog .b i,:root.light .prog .b i{background:var(--lime)}
+#dup,#fdup{color:var(--warn)}
+#letter.bad,#fletter.bad{color:var(--bad)}
+/* marcas de agua */
+.wm{background:var(--lime);opacity:.1}
+.wm.pkm{background:none;color:var(--lime)}
+/* contador y cronómetro: iguales en los dos modos */
+#van,:root.light #van{background:var(--box);border-color:var(--line);color:#fff;box-shadow:0 3px 10px #0006}
+#van .vbox b:first-child,:root.light #van .vbox b:first-child{color:var(--lime)}
+#van .vbar,:root.light #van .vbar{background:#fff}
+#van .vbar i,:root.light #van .vbar i{background:var(--grn)}
+#eta circle,:root.light #eta circle{fill:var(--box)}
+#eta .o,:root.light #eta .o{stroke:var(--box)}
+#eta,:root.light #eta{filter:drop-shadow(0 3px 6px #0008)}
+/* 8.5.5: los días del Archivo (plegados o abiertos) con el mismo reborde que las tarjetas */
+.day{padding:10px 14px;border:1.5px solid var(--line);border-radius:18px;background:var(--box)}
+/* 8.5.7: el texto de la barra de búsqueda más claro, que se lea bien en los dos modos */
+#q{color:var(--fg)}#q::placeholder{color:#c9dcd6;opacity:1}:root.light #q::placeholder{color:#e6f4f1;opacity:1}
+/* 8.5.8: con el teclado abierto hay sitio debajo para subir hasta el último campo */
+body.kb{padding-bottom:calc(96px + 45vh)}
+/* 8.6.0: lista de resúmenes en su recuadro, dos a la vista y barra para deslizar rápido */
+#sumBox{position:relative;margin:8px 0 12px;padding:8px;border:1.5px solid var(--line);border-radius:18px;background:var(--well)}#sumBox.sc{padding-right:26px}
+#sumOut{position:relative;margin:0;overflow-y:auto;border-radius:12px;scroll-snap-type:y proximity;scrollbar-width:none}#sumOut::-webkit-scrollbar{display:none}#sumBox.drag #sumOut{scroll-snap-type:none}
+#sumOut .sum{margin:0 0 8px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--box);scroll-snap-align:start}#sumOut .sum:last-child{margin-bottom:0}#sumOut .sum .co{border-top-color:var(--line)}#sumOut>p{margin:6px}
+#sumBar{position:absolute;top:10px;bottom:10px;right:0;width:26px;touch-action:none;user-select:none;-webkit-user-select:none}#sumBar::before{content:"";position:absolute;top:0;bottom:0;left:10px;width:6px;border-radius:9px;background:var(--line)}
+#sumThumb{position:absolute;top:0;left:10px;width:6px;border-radius:9px;background:var(--lime)}#sumBox.drag #sumThumb{left:8px;width:10px}
+#sumTip{position:absolute;right:34px;z-index:2;padding:8px 14px;border-radius:999px;background:var(--lime);color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px #0008}#sumBar[hidden],#sumTip[hidden]{display:none}
+/* 8.7.0: el aviso ocupa justo el recuadro de las pestañas (va dentro de la barra, así mide siempre lo mismo que él) y deja pasar los toques.
+   (8.7.1) Si confirma, con el verde de la barra y letra blanca, como si fuera el mismo menú; si algo falla o falta, igual pero con ⚠ y letra roja (aclarada para que se lea sobre el verde). Solo un texto larguísimo crecería hacia abajo, para no cortarlo */
+#msg,body.kb #msg{position:absolute;left:12px;right:12px;top:calc(5px + var(--sat,env(safe-area-inset-top)));bottom:auto;min-height:calc(100% - 13px - var(--sat,env(safe-area-inset-top)));max-width:none;margin:0;padding:2px 16px;border:0;border-radius:25px;background:var(--well);color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;line-height:17px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line);pointer-events:none}
+nav:has(#msg:not(:empty)) [data-tab].on{box-shadow:none}
+#msg.long,body.kb #msg.long{font-size:11.5px;line-height:14px}#msg:empty,body.kb #msg:empty{display:none}
+#msg.bad,body.kb #msg.bad{color:#ff6b5e}:root.light #msg.bad,:root.light body.kb #msg.bad{color:#ff8a7d}#msg.bad::before{content:"⚠";font-size:17px}
+/* 8.6.7: borde lima en las tarjetas de Archivo (los días, las entregas y lo que sale al buscar) */
+.item,:root.light .item,.day{border-color:var(--lime)}
+/* 8.6.8: y en las tarjetas de las demás pestañas (con sombra y no con borde, para que no cambie ningún tamaño) */
+.card,.group,:root.light .card,:root.light .group{box-shadow:0 0 0 1.5px var(--lime)}
+/* 8.6.9: «Leer etiqueta otra vez» y «Entrega múltiple» en lima; con la cámara de múltiple abierta, el botón se invierte para que se note */
+#shotrow #shot,#shotrow #plus,#shotrow #plus svg{color:var(--ink)}#shotrow #shot,#shotrow #plus{background:var(--lime);border-color:var(--lime)}
+#shotrow #plus.on{background:var(--well);color:var(--lime)}#shotrow #plus.on svg{color:var(--lime)}
 
 /* --- Respaldo iOS --- */
 :root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,summary,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,nav,#bar,#van,#eta{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{overscroll-behavior-y:none}
-/* modo claro: la hora y la batería del iPhone van en blanco, así que la franja de arriba es oscura */
-:root.light nav{box-shadow:inset 0 env(safe-area-inset-top,0px) 0 0 #1b2026}
-/* 1.0.2: con el teclado abierto la barra de abajo se oculta (no se mueve); sin rebote al desplazar */
-html.ioskb #bar,html.ioskb #van,html.ioskb #eta{visibility:hidden}
+/* sin rebote, y el color de la app hasta los bordes (detrás de la hora y de la barra de gestos) */
 html,body{overscroll-behavior:none}
 html{background:var(--bg);min-height:100%;min-height:calc(100% + env(safe-area-inset-top,0px))}body{min-height:100%;background:var(--bg)}
-#iosRot{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;background:#111418;color:#eef1f4;font-size:19px;line-height:1.4}
+/* con el teclado abierto la barra de abajo se oculta (no se mueve) */
+html.ioskb #bar,html.ioskb #van,html.ioskb #eta{visibility:hidden}
+html.ioskb body{padding-bottom:calc(96px + 45vh)}
+#iosRot{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;background:var(--bg);color:#fff;font-size:19px;line-height:1.4}
 @media (orientation:landscape) and (max-height:500px){#iosRot{display:flex}}
-#photoInfo{margin:8px 0}
 #iosInstall{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--box);font-size:14px;line-height:1.35}
-#iosInstall b{color:#e90202}#iosInstall p{margin:0;flex:1}#iosInstall button{width:auto;padding:4px 10px;flex:none}
-#iosUpd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:50;width:auto;padding:8px 14px;background:#157f3b;color:#fff;border:0;border-radius:20px;box-shadow:0 3px 10px #0006}
+#iosInstall b{color:#d3fb10}#iosInstall p{margin:0;flex:1}#iosInstall button{width:auto;padding:4px 10px;flex:none}
+#iosUpd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:50;width:auto;padding:8px 14px;background:#d3fb10;color:#012a1b;font-weight:700;border:0;border-radius:20px;box-shadow:0 3px 10px #0006}
 #iosSheet{position:fixed;inset:0;z-index:60;background:#000b;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
 #iosSheet .box{width:100%;max-width:500px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:var(--box);border:1px solid var(--line)}
 #iosSheet .h{margin:0;font-weight:700;font-size:17px}#iosSheet .help{margin:0;font-size:14px;color:var(--soft)}
 #iosSheet img{width:100%;max-height:52vh;object-fit:contain;border-radius:10px;background:#000;-webkit-touch-callout:default}
 #storeState{font-size:14px;color:var(--soft);margin:8px 0 0}
-#cfg details>.help{margin:0 0 10px}
+#cfg details>.help{margin:0 0 10px}#photoInfo{margin:8px 0}
+/* 8.7.8: deslizar entre pestañas; al navegador solo le queda el desplazamiento vertical */
+body.swp,body.swp #sumOut,body.swp :is(input,textarea):not(:focus){touch-action:pan-y pinch-zoom}
 </style></head><body>
 
 <main id="app">
-<nav><button data-tab="new" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>Estándar</button><button data-tab="quick"><i class="f1" aria-hidden="true"></i>Rápida</button><button data-tab="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Archivo</button><button data-tab="pudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5v8l-9 5-9-5zM3 9l9 5 9-5M12 14v8M7.500 6.500l9 5"/></svg>Pudo</button><button data-tab="pickup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l3 3.5V16h-7zM6.500 15.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4M17 15.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4"/></svg>PickUp</button><button data-tab="cfg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Ajustes</button><i id="ind"></i></nav>
+<nav><button data-tab="new" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>Estándar</button><button data-tab="quick"><i class="f1" aria-hidden="true"></i>Rápida</button><button data-tab="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Archivo</button><button data-tab="pudo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5v8l-9 5-9-5zM3 9l9 5 9-5M12 14v8M7.500 6.500l9 5"/></svg>Pudo</button><button data-tab="pickup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 9h4l3 3.5V16h-7zM6.500 15.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4M17 15.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4"/></svg>PickUp</button><button data-tab="cfg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Ajustes</button><i id="ind"></i><div id="msg" role="status"></div></nav>
 <div id="iosRot">Pon el iPhone en vertical. Para que no gire, activa el bloqueo de rotación en el Centro de control.</div>
 <div id="iosInstall" hidden><p><b>Instálala:</b> en Safari toca el botón Compartir y luego «Añadir a pantalla de inicio». Así funciona sin internet y no se borran los datos.</p><button id="iosInstallX" type="button" class="minor" aria-label="Ocultar">✕</button></div>
 <div id="alert" hidden></div>
@@ -190,21 +439,18 @@ html{background:var(--bg);min-height:100%;min-height:calc(100% + env(safe-area-i
 <button id="flash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
 <div class="row"><button id="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Escanear</button><button type="button" class="photo" aria-label="Hacer foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7"/></svg></button></div>
 
-<div class="card"><h2>Paquete</h2>
-<input id="code" placeholder="Nº de seguimiento" autocomplete="off"><div id="dup" role="status"></div>
+<div class="card">
+<label class="f"><span>Nº de seguimiento</span><input id="code" placeholder="Nº de seguimiento" autocomplete="off"></label><div id="dup" role="status"></div>
 <div id="codes"></div><div id="extras"></div>
-<input id="addressee" placeholder="Nombre del cliente" autocomplete="off" autocapitalize="words">
+<label class="f"><span>Cliente</span><input id="addressee" placeholder="Nombre del cliente" autocomplete="off" autocapitalize="words"></label>
 <div id="names2"></div>
-<textarea id="address" rows="2" placeholder="Dirección" autocomplete="off"></textarea>
+<label class="f"><span>Dirección</span><textarea id="address" rows="2" placeholder="Dirección" autocomplete="off"></textarea></label>
 <div class="row" id="shotrow"><button id="shot" class="minor">Leer etiqueta otra vez</button><button id="plus" type="button" aria-label="Escanear más referencias de este paquete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Entrega múltiple</button></div></div>
 
-<div class="card"><h2>Recibe</h2>
-<div class="row seg" id="who"><button data-who="Titular" class="on">Titular</button><button data-who="Familiar">Familiar</button><button data-who="Vecino">Vecino</button><button data-who="Otro">Otro</button></div>
-<input id="name" hidden placeholder="Nombre de quien recibe (si es otro)" autocomplete="off" autocapitalize="words"></div>
-
-<div class="card"><h2>Documento</h2>
-<input id="dni" placeholder="DNI / NIE" autocomplete="off" autocapitalize="characters" inputmode="numeric">
-<div id="letter" aria-live="polite"></div>
+<div class="card" id="idbox">
+<div class="row seg" id="who" role="group" aria-label="Recibe"><button data-who="Titular" class="on">Titular</button><button data-who="Familiar">Familiar</button><button data-who="Vecino">Vecino</button><button data-who="Otro">Otro</button></div>
+<input id="name" hidden placeholder="Nombre de quien recibe (si es otro)" autocomplete="off" autocapitalize="words">
+<div class="idline"><label class="f"><span id="dniT">DNI / NIE</span><input id="dni" placeholder="DNI / NIE" autocomplete="off" autocapitalize="characters" inputmode="numeric"></label><div id="letter" aria-live="polite"></div></div>
 <div class="row"><button id="kb" class="minor">Teclado ABC</button><button id="other" class="minor">No es DNI/NIE</button></div></div>
 
 <div id="bar"><button id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><path d="M12 2.500V8M9.500 8h5l1 4 2.500 6.500a1 1 0 0 1-1 1.500H7a1 1 0 0 1-1-1.500L8.500 12zM8.700 12h6.600M10 15.500v2.500M14 15.500v2.500"/></g><path d="M4.500 9h.01M7 5.500h.01" stroke-width="2.600"/></svg>Limpiar</button><button id="save" class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 3v5h7V3M7 21v-7h10v7"/></svg>Guardar</button></div>
@@ -212,15 +458,14 @@ html{background:var(--bg);min-height:100%;min-height:calc(100% + env(safe-area-i
 </section>
 
 <section id="quick" hidden>
-<div class="card"><h2>Entrada rápida</h2>
+<div class="card">
 <button id="fscan" class="pscan ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg><span>Escanear referencia</span></button>
 <div class="pcam" id="fcam" hidden><video class="pvid" playsinline muted></video><div class="zone" aria-hidden="true"><i></i></div><button type="button" class="stopcam" aria-label="Detener escaneo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
 <button class="pflash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
-<input id="fcode" placeholder="Referencia (opcional)" autocomplete="off"><div id="fdup" role="status"></div>
-<input id="fname" placeholder="Nombre" autocomplete="off" autocapitalize="words" enterkeyhint="next">
-<input id="fdetails" placeholder="Detalles (opcional)" autocomplete="off">
-<input id="fdni" placeholder="DNI / NIE" autocomplete="off" autocapitalize="characters" inputmode="numeric" enterkeyhint="done">
-<div id="fletter" aria-live="polite"></div>
+<label class="f"><span>Referencia</span><input id="fcode" placeholder="Referencia (opcional)" autocomplete="off"></label><div id="fdup" role="status"></div>
+<label class="f"><span>Nombre</span><input id="fname" placeholder="Nombre" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label>
+<label class="f"><span>Detalles</span><input id="fdetails" placeholder="Detalles (opcional)" autocomplete="off"></label>
+<div class="idline"><label class="f"><span>DNI / NIE</span><input id="fdni" placeholder="DNI / NIE" autocomplete="off" autocapitalize="characters" inputmode="numeric" enterkeyhint="done"></label><div id="fletter" aria-live="polite"></div></div>
 <button id="fkb" class="minor">Teclado ABC</button></div>
 <div class="row"><button id="fclear" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><path d="M12 2.500V8M9.500 8h5l1 4 2.500 6.500a1 1 0 0 1-1 1.500H7a1 1 0 0 1-1-1.500L8.500 12zM8.700 12h6.600M10 15.500v2.500M14 15.500v2.500"/></g><path d="M4.500 9h.01M7 5.500h.01" stroke-width="2.600"/></svg>Limpiar</button><button id="fsave" class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 3v5h7V3M7 21v-7h10v7"/></svg>Guardar</button><button type="button" class="photo" aria-label="Hacer foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7"/></svg></button></div>
 <div class="wm f1m" aria-hidden="true"></div>
@@ -230,19 +475,19 @@ html{background:var(--bg);min-height:100%;min-height:calc(100% + env(safe-area-i
 <button id="unl" type="button" class="primary">🔒 Toca para desbloquear</button>
 <div id="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16 16l5 5"/></svg><input id="q" type="search" placeholder="Buscar nombre, DNI, calle…" autocomplete="off"><button id="mic" type="button" aria-label="Buscar por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button></div>
 <div id="results"></div>
-<p id="total"></p><div id="list"></div>
+<p id="total" class="cnt"></p><div id="list"></div>
 </section>
 
 <section id="pudo" hidden>
 <div class="card pg" data-k="e"><h2>Entregas</h2>
-<input class="pname" placeholder="Nombre del grupo (opcional)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+<label class="f"><span>Nombre del grupo</span><input class="pname" placeholder="Nombre del grupo (opcional)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></label>
 <button class="pscan ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Escanear entregas</span></button>
 <div class="pcam" hidden><video class="pvid" playsinline muted></video><div class="zone" aria-hidden="true"><i></i></div><button type="button" class="stopcam" aria-label="Detener escaneo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
 <button class="pflash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
 <div class="pcount" role="status"></div><div class="plist"></div>
 <div class="row"><button class="pend ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Finalizar</button><button class="pclear" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><path d="M12 2.500V8M9.500 8h5l1 4 2.500 6.500a1 1 0 0 1-1 1.500H7a1 1 0 0 1-1-1.500L8.500 12zM8.700 12h6.600M10 15.500v2.500M14 15.500v2.500"/></g><path d="M4.500 9h.01M7 5.500h.01" stroke-width="2.600"/></svg>Limpiar</button></div></div>
 <div class="card pg" data-k="r"><h2>Recogidas</h2>
-<input class="pname" placeholder="Nombre del grupo (opcional)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+<label class="f"><span>Nombre del grupo</span><input class="pname" placeholder="Nombre del grupo (opcional)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></label>
 <button class="pscan blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Escanear recogidas</span></button>
 <div class="pcam" hidden><video class="pvid" playsinline muted></video><div class="zone" aria-hidden="true"><i></i></div><button type="button" class="stopcam" aria-label="Detener escaneo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
 <button class="pflash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div>
@@ -267,59 +512,58 @@ html{background:var(--bg);min-height:100%;min-height:calc(100% + env(safe-area-i
 <section id="cfg" hidden>
 <p id="info" class="summary"></p>
 
+<h3 class="st">Apariencia</h3><div class="group">
+<div class="opt"><div class="h"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M12 7h6M12 12h9M12 17h6"/></svg></span>Modo</div><select hidden id="theme" aria-label="Apariencia"><option value="dark">Modo oscuro</option><option value="light">Modo claro</option></select><div class="sg" data-sel="theme"><button type="button" data-v="dark">Oscuro</button><button type="button" data-v="light">Claro</button></div></div>
+<div class="opt"><div class="h"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>Idioma</div><select hidden id="lang" aria-label="Idioma"><option value="es">Español</option><option value="gl">Galego</option></select><div class="sg" data-sel="lang"><button type="button" data-v="es">Español</button><button type="button" data-v="gl">Galego</button></div></div>
+</div>
+<h3 class="st">Copias</h3><div class="group">
 <details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg></span>Copia de seguridad</summary>
 <p class="help">Al tocar el botón, elige <b>«Guardar en Archivos» → iCloud Drive</b>. La copia va cifrada con tu contraseña y lleva la fecha en el nombre. Para restaurarla hace falta esa contraseña.</p>
 <button id="down" class="ok">Guardar copia en iCloud</button>
 <button id="export" hidden>Elegir dónde guardar</button>
+<button id="share">Enviar por WhatsApp u otra app</button>
 <button id="bpass" class="minor" type="button">Cambiar la contraseña de las copias</button>
 <p id="copyState" role="status"></p></details>
-
+<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2"/></svg></span>Recordatorio de copia</summary>
+<p class="help">En iPhone no hay copia automática en Drive. La app te avisa arriba cuando toca hacer una copia.</p>
+<select id="remind" aria-label="Recordatorio de copia"><option value="1">Avisar cada día</option><option value="2">Avisar cada 2 días</option><option value="3">Avisar cada 3 días</option><option value="7">Avisar cada semana</option><option value="0">No avisar</option></select></details>
 <details class="card" id="photoCard"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7"/></svg></span>Fotos de entregas</summary>
 <p class="help">El iPhone no deja que una web guarde fotos en la galería sin preguntar. Por eso las fotos se guardan aquí al momento y las pasas a Fotos todas juntas con un toque.</p>
 <select id="photoMode" aria-label="Fotos"><option value="app">Guardar en la app y pasarlas luego</option><option value="now">Pedir «Guardar imagen» tras cada foto</option></select>
 <p id="photoInfo" class="help"></p>
 <button id="photoAll" class="ok" type="button">Guardar todas en Fotos</button>
 <button id="photoDel" class="minor" type="button">Borrar las ya pasadas a Fotos</button></details>
-<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2"/></svg></span>Recordatorio de copia</summary>
-<p class="help">En iPhone no hay copia automática en Drive. La app te avisa arriba cuando toca hacer una copia.</p>
-<select id="remind" aria-label="Recordatorio de copia"><option value="1">Avisar cada día</option><option value="2">Avisar cada 2 días</option><option value="3">Avisar cada 3 días</option><option value="7">Avisar cada semana</option><option value="0">No avisar</option></select></details>
 <details class="card" hidden><summary>Copia automática en Drive</summary>
 <p id="autoInfo" class="help"></p>
 <select id="freq" aria-label="Frecuencia de la copia"><option value="0">Tras cada cambio</option><option value="15">Cada 15 minutos</option><option value="60">Cada hora</option><option value="240">Cada 4 horas</option><option value="1440">Una vez al día</option><option value="-1">Solo cuando yo pulse</option></select>
 <div class="row"><button id="autoOn">Activar</button><button id="autoNow" hidden>Copiar ahora</button></div>
 <button id="autoOff" class="minor" hidden>Desactivar</button></details>
-
-<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M12 7h6M12 12h9M12 17h6"/></svg></span>Apariencia</summary>
-<select id="theme" aria-label="Apariencia"><option value="dark">Modo oscuro</option><option value="light">Modo claro</option></select></details>
-<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></span>Navegación</summary>
-<select id="nav" aria-label="Navegación"><option value="manual">Manual (solo tocando)</option><option value="swipe">Deslizar (y también tocando)</option></select></details>
-<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2"/></svg></span>Seguridad</summary>
-<select id="lock" aria-label="Seguridad"><option value="off">Archivo libre</option><option value="on">Archivo con Face ID o PIN</option></select></details>
-<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>Idioma</summary>
-<select id="lang" aria-label="Idioma"><option value="es">Español</option><option value="gl">Galego</option></select></details>
-
-<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21zM12 7a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5"/></svg></span>Zonas de reparto</summary>
-<label for="cps">Códigos postales preferidos</label><textarea id="cps" rows="3" inputmode="numeric"></textarea>
-<label for="names">Calles o lugares que falten, uno por línea (ya hay 597)</label><textarea id="names" rows="4"></textarea></details>
-
-<details class="card" id="sumCard"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Resumen de entregas</summary>
-<p class="help">Cada día a las 23:00 se guarda aquí el resumen: entregas, primera y última, media por hora (de la primera a la última) y desglose Paack / iMile.</p>
-<div class="row seg" id="sumSeg"><button data-sum="d" class="on">Día</button><button data-sum="w">Semana</button><button data-sum="m">Mes</button></div>
-<button id="sumGo" class="orange">Ver resumen</button>
-<div id="sumOut" role="status"></div></details>
-
 <details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg></span>Datos y restauración</summary>
 <label for="days">Borrar entregas con más de (días)</label><input id="days" type="number" min="7" max="365">
 <label for="file">Restaurar una copia (desde iCloud Drive)</label><input id="file" type="file" accept=".json,application/json">
 <p id="storeState"></p></details>
-<p id="about">Respaldo iOS · versión 1.0.2<br>© 2026 Rodrigo Santoro. Todos los derechos reservados.</p>
+</div>
+<h3 class="st">Reparto</h3><div class="group">
+<details class="card" id="sumCard"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Resumen de entregas</summary>
+<p class="help">Entregas, primera y última, media por hora (de la primera a la última) y desglose Paack / iMile.</p>
+<div class="row seg" id="sumSeg"><button data-sum="d" class="on">Día</button><button data-sum="w">Semana</button><button data-sum="m">Mes</button></div>
+<div id="sumBox"><div id="sumOut"></div><div id="sumBar" data-noswipe aria-hidden="true" hidden><i id="sumThumb"></i></div><b id="sumTip" aria-hidden="true" hidden></b></div></details>
+<details class="card"><summary><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21zM12 7a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5"/></svg></span>Zonas de reparto</summary>
+<label for="cps">Códigos postales preferidos</label><textarea id="cps" rows="3" inputmode="numeric"></textarea>
+<label for="names">Calles o lugares que falten, uno por línea (ya hay 651)</label><textarea id="names" rows="4"></textarea><label for="cps2">Códigos postales de otras zonas, uno por línea con su localidad (ej. 36500 Lalín). Mejoran la corrección de direcciones; sus calles van en la lista de arriba</label><textarea id="cps2" rows="3" placeholder="36500 Lalín"></textarea></details>
+</div>
+<h3 class="st">Uso</h3><div class="group">
+<div class="opt"><div class="h"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></span>Navegación</div><select hidden id="nav" aria-label="Navegación"><option value="manual">Manual (solo tocando)</option><option value="swipe">Deslizar (y también tocando)</option></select><div class="sg" data-sel="nav"><button type="button" data-v="manual">Manual</button><button type="button" data-v="swipe">Deslizar</button></div></div>
+<div class="opt"><div class="h"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2"/></svg></span><div>Archivo con Face ID o PIN<small>Pide Face ID para ver las entregas.</small></div><select hidden id="lock" aria-label="Seguridad"><option value="off">Archivo libre</option><option value="on">Archivo con Face ID o PIN</option></select><button type="button" id="lockT" class="tg" role="switch" aria-label="Archivo con huella o PIN" aria-checked="false"></button></div></div>
+<div class="opt"><div class="h"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></span><div>Coordenadas en las fotos<small>Punto GPS en la marca de agua.</small></div><button type="button" id="gpsT" class="tg" role="switch" aria-label="Coordenadas en las fotos" aria-checked="false"></button></div></div>
+</div>
+<p id="about">Respaldo iOS · versión 1.1.1 (igual que Android 8.7.9)<br>© 2026 Rodrigo Santoro. Todos los derechos reservados.<br>Calles: Catastro, vía OpenAddresses (CC BY 4.0) y OpenStreetMap (ODbL).</p>
 <div class="wm logom" aria-hidden="true"></div>
 </section>
 <div id="shooter" hidden><video id="pvideo" playsinline muted></video>
 <div><button id="pclose" aria-label="Cerrar cámara">✕</button><button id="pshot" aria-label="Disparar"></button><button id="pflash" aria-label="Flash" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button></div></div>
-<button id="van" type="button" hidden aria-label="PickUp: entregados de los cargados hoy"><span class="vbox"><b id="vanD">0</b>/<b id="vanT">0</b></span><span class="vbar"><i id="vanF"></i></span></button>
+<div id="van" hidden role="status" aria-label="PickUp: entregados de los cargados hoy"><span class="vbox"><b id="vanD">0</b>/<b id="vanT">0</b></span><span class="vbar"><i id="vanF"></i></span></div>
 <div id="eta" hidden role="img" aria-label="Hora estimada de fin del pick up"><svg viewBox="0 0 58 64" aria-hidden="true"><path class="o" d="M22 4h14M29 4v9M47 15l4-4"/><circle cx="29" cy="37" r="24"/><path d="M22 4h14M29 4v9M47 15l4-4"/></svg><b id="etaT">--:--</b></div>
-<div id="msg" role="status"></div>
 <div id="editor" hidden>
 <h3>Editar entrega</h3>
 <label for="eco">Empresa</label><select id="eco"><option value="">—</option><option>Paack</option><option>iMile</option></select>
@@ -338,6 +582,7 @@ html{background:var(--bg);min-height:100%;min-height:calc(100% + env(safe-area-i
 <script src="i18n.js"></script>
 <script src="zxing.js"></script>
 <script src="ios.js"></script>
+<script src="calles.js"></script>
 <script src="app.js"></script>
 <button id="iosUpd" type="button" hidden>Nueva versión lista · tocar para actualizar</button>
 </body></html>
