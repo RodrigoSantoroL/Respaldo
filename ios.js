@@ -3,7 +3,7 @@
    ML Kit no existe en iPhone, así que mlkit y mlbar NO se definen: app.js usa entonces su propio lector
    (PaddleOCR dentro del móvil) para nombre y dirección, y zxing para los códigos. */
 (function () {
-  const IOS_VERSION = '1.1.2';
+  const IOS_VERSION = '1.1.3';
   const sayIt = t => { try { say(t); } catch { } }; /* say() es de app.js */
   window.IOS_VERSION = IOS_VERSION;
   const call = (fn, ...a) => { try { const f = window[fn]; if (typeof f === 'function') f(...a); } catch (e) { console.error(e); } };
@@ -289,30 +289,40 @@
   appvh(); addEventListener('resize', appvh);
   try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => { }); } catch { }
 
-  /* --- cámara: cada escaneo usa una copia de la misma cámara ---
-     (1.1.2) al terminar se apaga del todo a los 3 s (antes quedaba en pausa 3 minutos y el iPhone la mostraba encendida).
-     Los 3 s cubren pasar del escáner a la foto o leer la etiqueta otra vez sin volver a abrirla. */
+  /* --- cámara (1.1.3): cada escaneo abre y cierra la cámara de verdad, como en Android ---
+     (1.0.2–1.1.2 guardaban una copia abierta y el iPhone la seguía mostrando encendida en la Dynamic Island) */
   const md = navigator.mediaDevices;
   if (md && md.getUserMedia) {
     const orig = md.getUserMedia.bind(md);
-    let master = null, users = 0, idle = 0;
-    const live = () => master && master.getVideoTracks().some(t => t.readyState === 'live');
-    const release = () => { clearTimeout(idle); if (master) master.getTracks().forEach(t => t.stop()); master = null; users = 0; };
+    let granted = false, lastBtn = '', lastAt = 0;
+    /* el último botón tocado (en iPhone los botones no se quedan con el foco) */
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[id]'); if (b) { lastBtn = b.id; lastAt = Date.now(); } }, true);
     md.getUserMedia = async c => {
       if (!c || !c.video || c.audio) return orig(c);
       try {
-        if (!live()) { release(); master = await orig(c); }
-        clearTimeout(idle); master.getTracks().forEach(t => { t.enabled = true; });
-        const s = master.clone(); users++;
-        for (const t of s.getTracks()) {
-          const stop = t.stop.bind(t); let done = false;
-          t.stop = () => { stop(); if (done) return; done = true;
-            if (--users <= 0) { users = 0; if (master) master.getTracks().forEach(x => { x.enabled = false; }); clearTimeout(idle); idle = setTimeout(release, 3000); } };
+        const s = await orig(c); granted = true; sessionStorage.removeItem('camAgain');
+        for (const t of s.getVideoTracks()) {
+          /* parada desde el iPhone (Dynamic Island, llamada, Centro de control): el escáner se cierra en vez de quedarse congelado */
+          t.addEventListener('ended', () => { if (window.stream === s || (typeof stream !== 'undefined' && stream === s)) { try { stopScan(); } catch { } sayIt('Cámara parada desde el iPhone. Toca para escanear otra vez.'); } });
         }
         return s;
-      } catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'NotFoundError')) throw e; release(); return orig(c); }
+      } catch (e) {
+        /* el iPhone niega la cámara sin preguntar después de pararla desde la Dynamic Island: recargar una vez la vuelve a pedir */
+        if (e && e.name === 'NotAllowedError' && granted && Date.now() - Number(sessionStorage.getItem('camAgain') || 0) > 60000) {
+          sessionStorage.setItem('camAgain', String(Date.now()));
+          if (lastBtn && Date.now() - lastAt < 3000) sessionStorage.setItem('camBtn', lastBtn);
+          setTimeout(() => sayIt('Volviendo a pedir la cámara…'), 50); setTimeout(() => location.reload(), 900);
+        }
+        throw e;
+      }
     };
-    document.addEventListener('visibilitychange', () => { if (document.hidden && users <= 0) release(); });
+    /* tras esa recarga, se vuelve a la pestaña y se toca el mismo botón */
+    addEventListener('load', () => setTimeout(() => {
+      const id = sessionStorage.getItem('camBtn'); sessionStorage.removeItem('camBtn'); if (!id) return;
+      const b = document.getElementById(id), sec = b && b.closest('section[id]');
+      const tab = sec && document.querySelector(`[data-tab="${sec.id}"]`); if (tab) tab.click();
+      if (b) b.click();
+    }, 1200));
   }
 
   /* --- que Safari no borre los datos, y funcionar sin internet --- */
